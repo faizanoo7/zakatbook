@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics>
+<meta name="design_doc_mode" content="canvas">
+<link rel="stylesheet" href="_ds/classical-373a9c8d-f0c1-4ac6-9293-386f539d5903/styles.css">
+<style>
+body{margin:0;background:#f0eee9;font-family:system-ui,sans-serif;color:#1a1a1a}
+.dv-turn{padding:40px 44px 40px;border-bottom:1px solid rgba(0,0,0,.08);scroll-margin-top:16px}
+.dv-thd{display:flex;align-items:baseline;gap:10px;margin:0 0 24px}
+.dv-tid{font:600 10px ui-monospace,Menlo,monospace;padding:3px 7px;background:#1a1a1a;color:#fff;border-radius:4px;text-decoration:none}
+.dv-tname{font:600 13px/1.2 system-ui,sans-serif;color:#1a1a1a}
+.dv-note{font:400 12px/1.5 system-ui,sans-serif;color:rgba(0,0,0,.55);max-width:680px;margin:0 0 22px}
+.dv-opts{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start}
+.dv-opt{flex:none;display:flex;flex-direction:column;gap:9px;scroll-margin-top:16px}
+.dv-oid{font:600 10.5px ui-monospace,Menlo,monospace;padding:3px 7px;background:rgba(0,0,0,.08);color:#1a1a1a;border-radius:5px;text-decoration:none}
+.dv-olabel{display:flex;align-items:baseline;gap:8px;font:400 11.5px/1.3 system-ui,sans-serif;color:rgba(0,0,0,.65)}
+.dv-olabel strong{font-weight:600;color:#1a1a1a}
+.dv-card{background:#fff;border:1px solid rgba(0,0,0,.12);border-radius:6px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.dv-opt:target .dv-oid{background:#2a78d6;color:#fff}
+.dv-next{margin:26px 0 0;font:12px/1.5 system-ui,sans-serif;color:rgba(0,0,0,.5)}
+
+/* wireframe primitives — mid-fi grayscale */
+.wf{--ink:#2a2a2a;--muted:#8a8a8a;--line:#c9c7c2;--fill:#e8e6e1;--fill2:#f2f0ec;--paper:#fbfaf7;--accent:#b68235;background:var(--paper);color:var(--ink);font:400 13px/1.4 ui-sans-serif,system-ui,sans-serif}
+.wf *{box-sizing:border-box}
+.wf-bar{display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--line);background:#fff}
+.wf-brand{font:600 14px/1 'Georgia',serif;letter-spacing:.02em}
+.wf-brand em{color:var(--accent);font-style:normal}
+.wf-navlink{font-size:12px;color:var(--muted)}
+.wf-btn{border:1px solid var(--ink);padding:6px 12px;border-radius:3px;font-size:12px;background:transparent;display:inline-flex;align-items:center;gap:6px}
+.wf-btn.acc{border-color:var(--accent);color:var(--accent)}
+.wf-btn.solid{background:var(--ink);color:#fff;border-color:var(--ink)}
+.wf-chip{border:1px solid var(--line);padding:3px 8px;border-radius:12px;font-size:11px;color:var(--muted);background:#fff}
+.wf-h{font:500 15px/1.2 'Georgia',serif;margin:0}
+.wf-h.big{font-size:22px}
+.wf-h.huge{font-size:32px}
+.wf-sub{font-size:11px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.wf-rule{height:1px;background:var(--line);margin:14px 0}
+.wf-rule.acc{background:var(--accent);opacity:.5}
+.wf-field{display:flex;flex-direction:column;gap:5px;flex:1}
+.wf-field label{font-size:11px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+.wf-field label .q{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border:1px solid var(--muted);border-radius:50%;font-size:9px;color:var(--muted);cursor:pointer}
+.wf-input{height:32px;border:1px solid var(--line);border-radius:3px;background:#fff;display:flex;align-items:center;padding:0 10px;font-size:12px;color:var(--muted)}
+.wf-input.filled{color:var(--ink)}
+.wf-input .cur{color:var(--muted);margin-right:6px;font-size:11px}
+.wf-section{padding:20px 22px;border-bottom:1px solid var(--line)}
+.wf-section:last-child{border-bottom:none}
+.wf-sechd{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px}
+.wf-secno{font:600 10px ui-monospace,monospace;color:var(--accent);letter-spacing:.1em}
+.wf-secsum{font-size:12px;color:var(--muted)}
+.wf-secsum b{color:var(--ink);font-weight:600}
+.wf-grid{display:grid;gap:14px}
+.wf-fab{position:absolute;right:16px;bottom:16px;width:48px;height:48px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.2);font-size:20px}
+.wf-fab .dot{position:absolute;top:2px;right:2px;width:10px;height:10px;background:var(--accent);border-radius:50%;border:2px solid var(--ink)}
+.wf-scroll{position:relative;overflow:hidden}
+.wf-scroll::after{content:'';position:absolute;left:0;right:0;bottom:0;height:40px;background:linear-gradient(transparent,var(--paper));pointer-events:none}
+.wf-summary{background:#fff;border:1px solid var(--line);border-radius:4px;padding:16px}
+.wf-progress{height:6px;background:var(--fill);border-radius:3px;overflow:hidden;margin:8px 0}
+.wf-progress > i{display:block;height:100%;background:var(--accent);width:62%}
+.wf-kv{display:flex;justify-content:space-between;font-size:12px;padding:5px 0;border-bottom:1px dashed var(--line)}
+.wf-kv:last-child{border:none}
+.wf-kv b{font-weight:600}
+.wf-chatbox{background:#fff;border:1px solid var(--line);border-radius:4px;padding:14px;font-size:12px}
+.wf-msg{background:var(--fill2);border-radius:8px 8px 8px 2px;padding:8px 10px;margin:6px 0;max-width:88%;font-size:11.5px;line-height:1.4;color:var(--ink)}
+.wf-msg.me{background:var(--ink);color:#fff;border-radius:8px 8px 2px 8px;margin-left:auto}
+.wf-inputbar{margin-top:8px;height:30px;border:1px solid var(--line);border-radius:3px;display:flex;align-items:center;padding:0 8px;font-size:11px;color:var(--muted)}
+.wf-pill{display:inline-block;padding:2px 8px;border:1px solid var(--line);border-radius:10px;font-size:10.5px;color:var(--muted);margin-right:4px}
+.wf-tab{padding:8px 14px;font-size:12px;color:var(--muted);border-bottom:2px solid transparent}
+.wf-tab.on{color:var(--ink);border-color:var(--accent)}
+.wf-mob-status{height:22px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:10px;background:#fff;border-bottom:1px solid var(--line);color:var(--muted)}
+</style>
+</helmet>
+
+<section class="dv-turn" id="t1">
+  <div class="dv-thd">
+    <a class="dv-tid" href="#t1">1</a>
+    <span class="dv-tname">Four wireframe directions for the zakat calculator</span>
+  </div>
+  <p class="dv-note">Mid-fi grayscale, gold accent from Classical. All four use one long scrolling page of sections. Chatbot: floating bubble + inline "?" on fields. Sections shown: cash, gold &amp; silver, investments, business assets, loans given, debts owed, agriculture. Extras included: nisab bar, running total, currency, hijri date, export.</p>
+  <div class="dv-opts">
+
+    <!-- ============ 1a — Desktop, sticky summary rail right ============ -->
+    <div class="dv-opt" id="1a">
+      <div class="dv-olabel"><a class="dv-oid" href="#1a">1a</a><strong>Desktop — sticky summary rail (right)</strong> · form scrolls, totals stay pinned</div>
+      <div class="dv-card wf" style="width:960px">
+        <div class="wf-bar">
+          <div class="wf-brand">Zakat<em>·</em>book</div>
+          <div class="wf-navlink" style="margin-left:16px">Calculator</div>
+          <div class="wf-navlink">Guide</div>
+          <div class="wf-navlink">History</div>
+          <div style="flex:1"></div>
+          <div class="wf-chip">USD $</div>
+          <div class="wf-chip">15 Ramadan 1447 AH</div>
+          <div class="wf-btn acc">Export</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 300px;gap:0">
+          <!-- form column -->
+          <div class="wf-scroll" style="height:640px;overflow:hidden">
+            <div style="padding:28px 30px 8px">
+              <div class="wf-sub">Your zakat year · 1447 AH</div>
+              <h1 class="wf-h huge" style="margin:6px 0 4px">Calculate your zakat</h1>
+              <div style="font-size:12px;color:var(--muted);max-width:520px">Enter what you own on your zakat date. Skip anything that doesn't apply. Not sure? Tap the "?" on any field.</div>
+            </div>
+
+            <div class="wf-section">
+              <div class="wf-sechd">
+                <div><span class="wf-secno">01</span> <span class="wf-h">Cash &amp; bank</span></div>
+                <div class="wf-secsum">Subtotal <b>$4,200</b></div>
+              </div>
+              <div class="wf-grid" style="grid-template-columns:1fr 1fr">
+                <div class="wf-field"><label>Cash on hand <span class="q">?</span></label><div class="wf-input filled"><span class="cur">$</span>1,200.00</div></div>
+                <div class="wf-field"><label>Checking accounts <span class="q">?</span></label><div class="wf-input filled"><span class="cur">$</span>3,000.00</div></div>
+                <div class="wf-field"><label>Savings accounts <span class="q">?</span></label><div class="wf-input"><span class="cur">$</span>0.00</div></div>
+                <div class="wf-field"><label>Foreign currency <span class="q">?</span></label><div class="wf-input"><span class="cur">$</span>0.00</div></div>
+              </div>
+            </div>
+
+            <div class="wf-section">
+              <div class="wf-sechd">
+                <div><span class="wf-secno">02</span> <span class="wf-h">Gold &amp; silver</span></div>
+                <div class="wf-secsum">Subtotal <b>$0</b></div>
+              </div>
+              <div class="wf-grid" style="grid-template-columns:1fr 1fr 1fr">
+                <div class="wf-field"><label>Gold (grams) <span class="q">?</span></label><div class="wf-input">0 g</div></div>
+                <div class="wf-field"><label>Silver (grams) <span class="q">?</span></label><div class="wf-input">0 g</div></div>
+                <div class="wf-field"><label>Jewelry (value) <span class="q">?</span></label><div class="wf-input"><span class="cur">$</span>0.00</div></div>
+              </div>
+            </div>
+
+            <div class="wf-section">
+              <div class="wf-sechd">
+                <div><span class="wf-secno">03</span> <span class="wf-h">Investments</span></div>
+                <div class="wf-secsum">Subtotal <b>$—</b></div>
+              </div>
+              <div style="height:28px;background:var(--fill2);border-radius:3px;display:flex;align-items:center;padding:0 10px;font-size:11px;color:var(--muted)">Stocks · Funds · Crypto · Retirement · Rental income</div>
+            </div>
+
+            <div class="wf-section" style="opacity:.55">
+              <div class="wf-sechd">
+                <div><span class="wf-secno">04</span> <span class="wf-h">Business assets</span></div>
+                <div class="wf-secsum">Not started</div>
+              </div>
+            </div>
+            <div class="wf-section" style="opacity:.55">
+              <div class="wf-sechd">
+                <div><span class="wf-secno">05</span> <span class="wf-h">Loans given &amp; debts owed</span></div>
+                <div class="wf-secsum">Not started</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- sticky rail -->
+          <div style="border-left:1px solid var(--line);background:#fff;padding:22px 20px;position:relative">
+            <div class="wf-sub">Running total</div>
+            <div class="wf-h big" style="margin:4px 0 0">$4,200.00</div>
+            <div style="font-size:11px;color:var(--muted)">Assets counted so far</div>
+            <div class="wf-rule"></div>
+            <div class="wf-sub">Nisab threshold</div>
+            <div style="font-size:12px;margin-top:4px">Silver · $612</div>
+            <div class="wf-progress"><i style="width:100%"></i></div>
+            <div style="font-size:11px;color:var(--accent)">✓ Above nisab — zakat is due</div>
+            <div class="wf-rule"></div>
+            <div class="wf-sub">Zakat due (2.5%)</div>
+            <div class="wf-h big" style="margin:4px 0 12px;color:var(--accent)">$105.00</div>
+            <div class="wf-kv"><span>Progress</span><b>3 of 7 sections</b></div>
+            <div class="wf-kv"><span>Hijri date</span><b>15 Ram 1447</b></div>
+            <div class="wf-kv"><span>Currency</span><b>USD</b></div>
+            <div style="margin-top:14px;display:flex;flex-direction:column;gap:6px">
+              <div class="wf-btn solid" style="justify-content:center">Save &amp; export</div>
+              <div class="wf-btn" style="justify-content:center">Share result</div>
+            </div>
+          </div>
+        </div>
+        <div style="position:relative;height:0"><div class="wf-fab" style="bottom:20px;right:20px">💬<span class="dot"></span></div></div>
+      </div>
+    </div>
+
+    <!-- ============ 1b — Desktop, top summary bar, accordion sections ============ -->
+    <div class="dv-opt" id="1b">
+      <div class="dv-olabel"><a class="dv-oid" href="#1b">1b</a><strong>Desktop — sticky totals bar, accordion sections</strong> · one section open at a time, more focused</div>
+      <div class="dv-card wf" style="width:820px">
+        <div class="wf-bar">
+          <div class="wf-brand">Zakat<em>·</em>book</div>
+          <div style="flex:1"></div>
+          <div class="wf-chip">1447 AH</div>
+          <div class="wf-chip">USD</div>
+          <div class="wf-btn">Export PDF</div>
+        </div>
+
+        <!-- sticky totals band -->
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:#fff;border-bottom:1px solid var(--line)">
+          <div style="padding:14px 18px;border-right:1px solid var(--line)"><div class="wf-sub">Total assets</div><div class="wf-h big">$18,420</div></div>
+          <div style="padding:14px 18px;border-right:1px solid var(--line)"><div class="wf-sub">Deductions</div><div class="wf-h big">−$2,100</div></div>
+          <div style="padding:14px 18px;border-right:1px solid var(--line)"><div class="wf-sub">Above nisab</div><div class="wf-h big" style="color:var(--accent)">✓ Yes</div><div style="font-size:10px;color:var(--muted)">Silver · $612</div></div>
+          <div style="padding:14px 18px;background:var(--fill2)"><div class="wf-sub">Zakat due · 2.5%</div><div class="wf-h big" style="color:var(--accent)">$408.00</div></div>
+        </div>
+
+        <!-- accordion list -->
+        <div style="padding:8px 0">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 22px;border-bottom:1px solid var(--line)">
+            <div style="display:flex;align-items:center;gap:14px"><span class="wf-secno">01</span><span class="wf-h">Cash &amp; bank</span><span class="wf-chip" style="color:var(--accent);border-color:var(--accent)">Complete</span></div>
+            <div style="font-size:12px;color:var(--muted)">$4,200 ▾</div>
+          </div>
+
+          <!-- opened -->
+          <div style="padding:8px 22px 22px;background:var(--fill2);border-bottom:1px solid var(--line)">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin:6px 0 12px"><span class="wf-h">02 · Gold &amp; silver</span><span style="font-size:11px;color:var(--muted)">Collapse ▴</span></div>
+            <div class="wf-grid" style="grid-template-columns:1fr 1fr">
+              <div class="wf-field"><label>Gold — grams held for a full year <span class="q">?</span></label><div class="wf-input filled">42 g</div></div>
+              <div class="wf-field"><label>Silver — grams <span class="q">?</span></label><div class="wf-input">0 g</div></div>
+              <div class="wf-field"><label>Estimated value at today's price <span class="q">?</span></label><div class="wf-input filled"><span class="cur">$</span>3,780.00</div></div>
+              <div class="wf-field"><label>Jewelry for personal use <span class="q">?</span></label><div class="wf-input"><span class="cur">$</span>0.00</div></div>
+            </div>
+            <!-- inline chat popover from ? -->
+            <div style="margin-top:14px;background:#fff;border:1px solid var(--accent);border-radius:4px;padding:12px;max-width:460px;position:relative">
+              <div style="font-size:10px;color:var(--accent);letter-spacing:.08em">? · CONTEXT · GOLD</div>
+              <div style="font-size:12px;margin-top:4px"><b>Does jewelry I wear daily count?</b></div>
+              <div class="wf-msg" style="background:var(--fill2);margin-top:8px">Scholars differ. Hanafi view counts all gold; the majority view exempts jewelry in regular personal use…</div>
+              <div class="wf-inputbar">Ask a follow-up…</div>
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-top:16px"><div class="wf-btn">Back</div><div class="wf-btn solid">Save &amp; next</div></div>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 22px;border-bottom:1px solid var(--line);opacity:.6">
+            <div style="display:flex;align-items:center;gap:14px"><span class="wf-secno">03</span><span class="wf-h">Investments</span></div><div style="font-size:12px;color:var(--muted)">— ▾</div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 22px;border-bottom:1px solid var(--line);opacity:.6">
+            <div style="display:flex;align-items:center;gap:14px"><span class="wf-secno">04</span><span class="wf-h">Business assets</span></div><div style="font-size:12px;color:var(--muted)">— ▾</div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 22px;border-bottom:1px solid var(--line);opacity:.6">
+            <div style="display:flex;align-items:center;gap:14px"><span class="wf-secno">05</span><span class="wf-h">Loans &amp; debts</span></div><div style="font-size:12px;color:var(--muted)">— ▾</div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 22px;opacity:.6">
+            <div style="display:flex;align-items:center;gap:14px"><span class="wf-secno">06</span><span class="wf-h">Agriculture &amp; livestock</span></div><div style="font-size:12px;color:var(--muted)">— ▾</div>
+          </div>
+        </div>
+        <div style="position:relative;height:0"><div class="wf-fab">💬</div></div>
+      </div>
+    </div>
+
+    <!-- ============ 1c — Desktop, editorial two-column with plates ============ -->
+    <div class="dv-opt" id="1c">
+      <div class="dv-olabel"><a class="dv-oid" href="#1c">1c</a><strong>Desktop — editorial two-column</strong> · leans into Classical: form left, guidance &amp; totals right</div>
+      <div class="dv-card wf" style="width:900px">
+        <div class="wf-bar">
+          <div class="wf-brand">Zakat<em>·</em>book</div>
+          <div style="flex:1"></div>
+          <div class="wf-navlink">1447 AH · Ramadan</div>
+          <div class="wf-navlink">USD</div>
+          <div class="wf-btn acc">Export</div>
+        </div>
+        <div style="padding:36px 44px 12px;text-align:center;border-bottom:1px solid var(--line)">
+          <div class="wf-sub">A tool for the annual reckoning</div>
+          <h1 class="wf-h huge" style="font-size:38px;margin:8px 0 6px;font-weight:400">Calculate your zakat</h1>
+          <div style="font-size:12px;color:var(--muted);max-width:520px;margin:0 auto">Enter your holdings section by section. A guide sits beside every field.</div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1.15fr 1fr;gap:0">
+          <!-- left: form -->
+          <div style="padding:26px 30px;border-right:1px solid var(--line)">
+            <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:14px"><span class="wf-secno">i.</span><h2 class="wf-h" style="font-size:20px">Cash &amp; bank</h2></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+              <div class="wf-field"><label>Cash on hand <span class="q">?</span></label><div class="wf-input filled"><span class="cur">$</span>1,200.00</div></div>
+              <div class="wf-field"><label>Checking <span class="q">?</span></label><div class="wf-input filled"><span class="cur">$</span>3,000.00</div></div>
+              <div class="wf-field"><label>Savings <span class="q">?</span></label><div class="wf-input"><span class="cur">$</span>0.00</div></div>
+              <div class="wf-field"><label>Foreign currency <span class="q">?</span></label><div class="wf-input"><span class="cur">$</span>0.00</div></div>
+            </div>
+            <div class="wf-rule acc" style="margin:22px 0"></div>
+            <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:14px"><span class="wf-secno">ii.</span><h2 class="wf-h" style="font-size:20px">Gold &amp; silver</h2></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+              <div class="wf-field"><label>Gold (g) <span class="q">?</span></label><div class="wf-input">0 g</div></div>
+              <div class="wf-field"><label>Silver (g) <span class="q">?</span></label><div class="wf-input">0 g</div></div>
+            </div>
+            <div class="wf-rule acc" style="margin:22px 0"></div>
+            <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:6px;opacity:.5"><span class="wf-secno">iii.</span><h2 class="wf-h" style="font-size:20px">Investments</h2></div>
+            <div style="opacity:.5;font-size:12px;color:var(--muted)">Stocks · funds · crypto · retirement…</div>
+          </div>
+
+          <!-- right: guidance & totals -->
+          <div style="padding:26px 26px;background:var(--fill2)">
+            <div class="wf-sub">Zakat due · running</div>
+            <div class="wf-h huge" style="color:var(--accent);margin:4px 0 4px">$105.00</div>
+            <div style="font-size:11px;color:var(--muted)">on $4,200 of counted assets · 2.5%</div>
+            <div class="wf-rule"></div>
+            <div class="wf-sub">Nisab</div>
+            <div style="font-size:12px;margin-top:4px">Silver standard · <b>$612</b></div>
+            <div class="wf-progress" style="margin-top:8px"><i style="width:100%"></i></div>
+            <div style="font-size:11px">✓ Above threshold</div>
+            <div class="wf-rule"></div>
+            <div class="wf-sub">A note on cash</div>
+            <div style="font-size:12px;line-height:1.55;color:var(--ink);margin-top:6px;font-family:'Georgia',serif">Count every account you own on your zakat date — including money set aside for rent or bills — but exclude debts you plan to repay this month.</div>
+            <div style="margin-top:10px;display:flex;gap:6px"><span class="wf-pill">Guide</span><span class="wf-pill">Ask about cash</span></div>
+            <div class="wf-rule"></div>
+            <div class="wf-sub">Session</div>
+            <div class="wf-kv"><span>Hijri date</span><b>15 Ram 1447</b></div>
+            <div class="wf-kv"><span>Currency</span><b>USD</b></div>
+            <div class="wf-kv"><span>Sections</span><b>3 / 7</b></div>
+          </div>
+        </div>
+        <div style="position:relative;height:0"><div class="wf-fab">💬<span class="dot"></span></div></div>
+      </div>
+    </div>
+
+    <!-- ============ 1d — Mobile stack ============ -->
+    <div class="dv-opt" id="1d">
+      <div class="dv-olabel"><a class="dv-oid" href="#1d">1d</a><strong>Mobile — long scroll, sticky total footer</strong> · FAB chat + inline "?" on each field</div>
+      <div style="display:flex;gap:18px">
+        <!-- phone 1: hero + first sections -->
+        <div class="dv-card wf" style="width:340px;border-radius:24px;overflow:hidden">
+          <div class="wf-mob-status"><span>9:41</span><span>●●● ▮</span></div>
+          <div style="padding:16px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px">
+            <div class="wf-brand" style="font-size:15px">Zakat<em>·</em>book</div>
+            <div style="flex:1"></div>
+            <div class="wf-chip" style="font-size:10px">USD</div>
+            <div class="wf-chip" style="font-size:10px">1447 AH</div>
+          </div>
+          <div style="padding:18px 18px 6px">
+            <div class="wf-sub">Your zakat year</div>
+            <h1 class="wf-h" style="font-size:26px;margin:4px 0 6px;font-weight:400">Reckoning for 1447 AH</h1>
+            <div style="font-size:11px;color:var(--muted)">Fill what applies. Skip the rest.</div>
+          </div>
+          <!-- progress capsule -->
+          <div style="margin:14px 18px;padding:12px;background:var(--fill2);border-radius:6px">
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted)"><span>Running total</span><span>3 / 7 sections</span></div>
+            <div class="wf-h big" style="margin:2px 0">$4,200.00</div>
+            <div class="wf-progress"><i style="width:42%"></i></div>
+            <div style="font-size:10.5px;color:var(--accent)">✓ Above nisab · zakat due $105.00</div>
+          </div>
+          <!-- section 1 -->
+          <div class="wf-section">
+            <div class="wf-sechd"><div><span class="wf-secno">01</span> <span class="wf-h">Cash &amp; bank</span></div><div class="wf-secsum"><b>$4,200</b></div></div>
+            <div class="wf-grid">
+              <div class="wf-field"><label>Cash on hand <span class="q">?</span></label><div class="wf-input filled"><span class="cur">$</span>1,200.00</div></div>
+              <div class="wf-field"><label>Checking <span class="q">?</span></label><div class="wf-input filled"><span class="cur">$</span>3,000.00</div></div>
+              <div class="wf-field"><label>Savings <span class="q">?</span></label><div class="wf-input"><span class="cur">$</span>0.00</div></div>
+            </div>
+          </div>
+          <div class="wf-section" style="opacity:.6">
+            <div class="wf-sechd"><div><span class="wf-secno">02</span> <span class="wf-h">Gold &amp; silver</span></div><div class="wf-secsum">Tap to start</div></div>
+          </div>
+          <!-- sticky footer + fab -->
+          <div style="position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 16px;display:flex;align-items:center;gap:10px">
+            <div style="flex:1"><div style="font-size:10px;color:var(--muted)">Zakat due</div><div class="wf-h" style="color:var(--accent)">$105.00</div></div>
+            <div class="wf-btn solid" style="padding:8px 12px">Review</div>
+          </div>
+          <div style="position:relative;height:0"><div class="wf-fab" style="right:14px;bottom:72px">💬<span class="dot"></span></div></div>
+        </div>
+
+        <!-- phone 2: contextual chat sheet -->
+        <div class="dv-card wf" style="width:340px;border-radius:24px;overflow:hidden">
+          <div class="wf-mob-status"><span>9:41</span><span>●●● ▮</span></div>
+          <div style="padding:14px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px">
+            <div style="font-size:11px;color:var(--muted)">◂ Back</div>
+            <div style="flex:1;text-align:center;font-size:12px">Cash &amp; bank</div>
+            <div class="wf-chip" style="font-size:10px">?</div>
+          </div>
+          <!-- header: which field -->
+          <div style="padding:14px 18px;background:var(--fill2);border-bottom:1px solid var(--line)">
+            <div class="wf-sub">Asking about</div>
+            <div class="wf-h" style="font-size:15px;margin-top:2px">Savings account · $0.00</div>
+          </div>
+          <!-- chat -->
+          <div style="padding:14px 16px;min-height:360px;display:flex;flex-direction:column;gap:0">
+            <div class="wf-msg">Hi — I can explain what belongs in <b>Savings</b>, how to value it, and whether it's zakatable. What's the question?</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0">
+              <span class="wf-pill">Do fixed deposits count?</span>
+              <span class="wf-pill">Interest earned?</span>
+              <span class="wf-pill">Joint accounts?</span>
+            </div>
+            <div class="wf-msg me">Do fixed deposits count?</div>
+            <div class="wf-msg">Yes — the principal is zakatable at its current value on your zakat date. Interest is treated separately (most scholars say give it in charity, but not counted as zakat)…</div>
+            <div class="wf-msg" style="background:transparent;border:1px dashed var(--line);color:var(--muted);font-size:11px">Would you like me to open the Investments section next?</div>
+          </div>
+          <div style="padding:10px 14px;border-top:1px solid var(--line);background:#fff;display:flex;align-items:center;gap:8px">
+            <div class="wf-inputbar" style="flex:1;margin:0">Ask about savings…</div>
+            <div class="wf-btn solid" style="padding:8px 10px">Send</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <p class="dv-next">Try next: "go deeper on <a class="dv-oid" href="#1a">1a</a>, show the export screen" · "combine <a class="dv-oid" href="#1b">1b</a>'s totals bar with <a class="dv-oid" href="#1c">1c</a>'s editorial column" · "sketch the summary / results screen" · "show what the field-level ? chat looks like on desktop"</p>
+</section>
+</x-dc>
+</body>
+</html>

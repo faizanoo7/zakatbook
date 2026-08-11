@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics>
+<meta name="design_doc_mode" content="canvas">
+<link rel="stylesheet" href="_ds/classical-373a9c8d-f0c1-4ac6-9293-386f539d5903/styles.css">
+<style>
+  body{margin:0;background:#e8e6e1;font-family:var(--font-body)}
+  .canvas{padding:56px 56px 96px;display:flex;flex-direction:column;gap:64px}
+  .screen{display:flex;flex-direction:column;gap:12px;align-items:flex-start;scroll-margin-top:20px}
+  .screen-label{font:600 10px ui-monospace,Menlo,monospace;color:#605d5d;letter-spacing:.14em;text-transform:uppercase;display:flex;align-items:baseline;gap:10px}
+  .screen-label b{color:#201f1d;font-weight:700}
+  .screen-row{display:flex;gap:32px;flex-wrap:wrap;align-items:flex-start}
+  .frame{background:var(--color-bg);box-shadow:0 20px 60px rgba(30,25,20,.12),0 3px 10px rgba(30,25,20,.06);border-radius:6px;overflow:hidden}
+  .frame.desktop{width:1280px}
+  .frame.phone{width:390px;border-radius:36px;border:10px solid #1a1815;box-shadow:0 20px 50px rgba(30,25,20,.25)}
+  /* nav */
+  .nav{display:flex;align-items:center;gap:28px;padding:16px 32px;border-bottom:1px solid var(--color-divider);background:var(--color-bg)}
+  .brand{font-family:var(--font-heading);font-weight:600;font-size:22px;letter-spacing:.01em}
+  .brand em{color:var(--color-accent);font-style:normal}
+  .nav-links{display:flex;gap:22px;font-size:13px;color:#605d5d}
+  .nav-links a{color:inherit;text-decoration:none}
+  .nav-links a.on{color:var(--color-text);border-bottom:1px solid var(--color-accent);padding-bottom:2px}
+  .meta-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid var(--color-divider);border-radius:14px;font-size:11.5px;color:#605d5d;background:transparent}
+  .meta-chip svg{width:12px;height:12px}
+  /* layout */
+  .page{display:grid;grid-template-columns:1fr 340px}
+  .col-form{padding:36px 44px 60px;border-right:1px solid var(--color-divider)}
+  .col-rail{padding:36px 28px 40px;background:var(--color-surface)}
+  .hero-kicker{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--color-accent-700)}
+  .hero-h{font-family:var(--font-heading);font-weight:400;font-size:46px;line-height:1.05;letter-spacing:-.015em;margin:8px 0 10px}
+  .hero-sub{font-size:14px;color:#605d5d;max-width:540px;line-height:1.6}
+  .section{padding:28px 0;border-top:1px solid var(--color-divider)}
+  .section:first-of-type{border-top:none}
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:18px}
+  .sec-title-row{display:flex;align-items:baseline;gap:14px}
+  .sec-no{font-family:var(--font-heading);font-size:13px;color:var(--color-accent);letter-spacing:.05em;font-variant-numeric:tabular-nums}
+  .sec-title{font-family:var(--font-heading);font-weight:600;font-size:24px;letter-spacing:-.01em}
+  .sec-sum{font-size:13px;color:#605d5d}
+  .sec-sum b{color:var(--color-text);font-weight:600;font-variant-numeric:tabular-nums}
+  .fields{display:grid;grid-template-columns:1fr 1fr;gap:16px 22px}
+  .fields.three{grid-template-columns:repeat(3,1fr)}
+  .field{display:flex;flex-direction:column;gap:6px}
+  .field label{font-size:12px;color:#605d5d;display:flex;align-items:center;justify-content:space-between;gap:6px}
+  .q{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border:1px solid var(--color-divider);border-radius:50%;font-size:10px;color:#605d5d;cursor:pointer;font-family:var(--font-body);background:transparent}
+  .q:hover{color:var(--color-accent);border-color:var(--color-accent)}
+  .money{display:flex;align-items:center;border:1px solid var(--color-divider);border-radius:4px;background:transparent;overflow:hidden}
+  .money .sym{padding:0 10px;font-size:13px;color:#605d5d;border-right:1px solid var(--color-divider);height:38px;display:flex;align-items:center;background:color-mix(in srgb,var(--color-text) 3%,transparent)}
+  .money .val{flex:1;padding:0 12px;height:38px;display:flex;align-items:center;font-size:14px;font-variant-numeric:tabular-nums}
+  .money.empty .val{color:#9b9797}
+  .money.focus{border-color:var(--color-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--color-accent) 15%,transparent)}
+  .row-add{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--color-accent);cursor:pointer;margin-top:10px}
+  /* rail */
+  .rail-block{margin-bottom:22px}
+  .rail-kicker{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#605d5d;margin-bottom:6px}
+  .rail-h{font-family:var(--font-heading);font-weight:600;font-size:32px;font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:1}
+  .rail-note{font-size:11.5px;color:#605d5d;margin-top:4px}
+  .rail-hr{height:1px;background:var(--color-divider);margin:20px 0}
+  .zakat-num{font-family:var(--font-heading);font-weight:400;font-size:44px;color:var(--color-accent-700);font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1}
+  .nisab-bar{height:4px;background:color-mix(in srgb,var(--color-text) 8%,transparent);border-radius:2px;overflow:hidden;margin:10px 0 6px}
+  .nisab-bar i{display:block;height:100%;background:var(--color-accent)}
+  .kv{display:flex;justify-content:space-between;font-size:12px;padding:7px 0;border-bottom:1px dashed var(--color-divider)}
+  .kv:last-child{border-bottom:none}
+  .kv b{font-weight:600;font-variant-numeric:tabular-nums}
+  .rail-actions{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+  /* fab */
+  .fab-wrap{position:absolute;right:24px;bottom:24px;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+  .fab{width:56px;height:56px;border-radius:50%;background:var(--color-text);color:var(--color-bg);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(30,25,20,.28);cursor:pointer;position:relative}
+  .fab .ping{position:absolute;top:-2px;right:-2px;width:14px;height:14px;border-radius:50%;background:var(--color-accent);border:3px solid var(--color-surface)}
+  .fab-tip{background:var(--color-text);color:var(--color-bg);font-size:11.5px;padding:6px 10px;border-radius:14px;font-family:var(--font-heading)}
+  /* chat popover */
+  .chat{position:absolute;right:24px;bottom:24px;width:380px;background:var(--color-bg);border:1px solid var(--color-divider);border-radius:8px;box-shadow:0 20px 40px rgba(30,25,20,.22);display:flex;flex-direction:column;overflow:hidden}
+  .chat-head{padding:14px 16px;border-bottom:1px solid var(--color-divider);display:flex;align-items:center;gap:10px}
+  .chat-head .dot{width:8px;height:8px;background:var(--color-accent);border-radius:50%}
+  .chat-head h5{font-family:var(--font-heading);font-weight:600;font-size:14px;margin:0}
+  .chat-head .close{margin-left:auto;color:#605d5d;font-size:16px;cursor:pointer}
+  .chat-context{padding:10px 16px;background:var(--color-surface);font-size:11.5px;color:#605d5d;border-bottom:1px solid var(--color-divider);display:flex;align-items:center;justify-content:space-between}
+  .chat-context b{color:var(--color-text);font-weight:600}
+  .chat-body{padding:16px;display:flex;flex-direction:column;gap:10px;height:340px;overflow:auto}
+  .msg{max-width:88%;padding:10px 12px;border-radius:8px 8px 8px 2px;font-size:13px;line-height:1.5;background:var(--color-surface)}
+  .msg.me{margin-left:auto;background:var(--color-text);color:var(--color-bg);border-radius:8px 8px 2px 8px}
+  .msg .cite{font-size:10.5px;color:#605d5d;margin-top:6px;font-style:italic;border-top:1px solid var(--color-divider);padding-top:4px}
+  .quick{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+  .quick .pill{padding:4px 10px;border:1px solid var(--color-divider);border-radius:14px;font-size:11px;color:#605d5d;cursor:pointer;background:transparent}
+  .quick .pill:hover{border-color:var(--color-accent);color:var(--color-accent)}
+  .chat-input{border-top:1px solid var(--color-divider);padding:10px 12px;display:flex;align-items:center;gap:8px}
+  .chat-input .box{flex:1;height:36px;border:1px solid var(--color-divider);border-radius:20px;padding:0 14px;font-size:12.5px;display:flex;align-items:center;color:#9b9797}
+  .send{width:36px;height:36px;border-radius:50%;background:var(--color-accent);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  /* mobile */
+  .m-status{height:28px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;font-size:11px;font-weight:600}
+  .m-top{padding:12px 18px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--color-divider)}
+  .m-hero{padding:22px 22px 8px}
+  .m-hero .kk{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--color-accent-700)}
+  .m-hero h1{font-family:var(--font-heading);font-weight:400;font-size:32px;line-height:1.05;margin:6px 0 4px}
+  .m-hero p{font-size:12px;color:#605d5d;margin:0}
+  .m-total{margin:14px 18px;padding:14px 16px;background:var(--color-surface);border-radius:6px}
+  .m-section{padding:20px 22px;border-top:1px solid var(--color-divider)}
+  .m-fields{display:flex;flex-direction:column;gap:12px}
+  .m-foot{position:sticky;bottom:0;background:var(--color-bg);border-top:1px solid var(--color-divider);padding:12px 18px;display:flex;align-items:center;gap:12px}
+  /* results */
+  .result-hero{padding:50px 44px 30px;text-align:center;border-bottom:1px solid var(--color-divider)}
+  .result-num{font-family:var(--font-heading);font-weight:400;font-size:88px;color:var(--color-accent-700);font-variant-numeric:tabular-nums;letter-spacing:-.03em;line-height:1;margin:12px 0 8px}
+  .result-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:0}
+  .result-break{padding:36px 44px}
+  .break-row{display:grid;grid-template-columns:1fr auto auto;gap:20px;padding:14px 0;border-bottom:1px solid var(--color-divider);font-size:14px;align-items:baseline}
+  .break-row:last-child{border-bottom:none}
+  .break-row .k{font-family:var(--font-heading);font-size:16px}
+  .break-row .v{font-variant-numeric:tabular-nums;color:#605d5d;font-size:13px}
+  .break-row .z{font-variant-numeric:tabular-nums;color:var(--color-accent-700);font-weight:600;font-size:14px;font-family:var(--font-heading)}
+  .result-side{background:var(--color-surface);padding:36px 32px}
+  .badge{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border:1px solid var(--color-accent);color:var(--color-accent-700);border-radius:16px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-family:var(--font-heading)}
+  /* action buttons */
+  .action{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;font-family:var(--font-heading);font-weight:600;font-size:14px;border-radius:4px;cursor:pointer;background:transparent}
+  .action.primary{border:1px solid var(--color-accent);color:var(--color-accent-700)}
+  .action.primary:hover{background:color-mix(in srgb,var(--color-accent) 10%,transparent)}
+  .action.solid{background:var(--color-text);color:var(--color-bg);border:1px solid var(--color-text)}
+  .action.secondary{border:1px solid var(--color-divider);color:var(--color-text)}
+  /* stepper */
+  .steps{display:flex;gap:0;font-size:11.5px;color:#605d5d;margin-top:10px}
+  .steps span{padding:4px 10px;border-right:1px solid var(--color-divider)}
+  .steps span:last-child{border-right:none}
+  .steps span.on{color:var(--color-accent-700)}
+  .steps span.done{color:var(--color-text)}
+  .steps span.done::before{content:"✓ ";color:var(--color-accent)}
+  /* nisab tooltip inside rail */
+  .rail-line{font-size:12px;color:#605d5d;display:flex;justify-content:space-between}
+  .rail-line b{color:var(--color-text);font-weight:600;font-variant-numeric:tabular-nums}
+</style>
+</helmet>
+
+<div class="canvas">
+
+  <!-- ═════════ Screen 1 — Main calculator (desktop) ═════════ -->
+  <div class="screen" id="s1">
+    <div class="screen-label"><b>01</b> · Main calculator — desktop</div>
+    <div class="frame desktop" style="position:relative">
+      <div class="nav">
+        <div class="brand">Zakat<em>·</em>book</div>
+        <div class="nav-links">
+          <a href="#" class="on">Calculator</a>
+          <a href="#">Guide</a>
+          <a href="#">History</a>
+          <a href="#">About zakat</a>
+        </div>
+        <div style="flex:1"></div>
+        <div class="meta-chip">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18M8 2v4M16 2v4"/></svg>
+          15 Ramadan 1447 AH
+        </div>
+        <div class="meta-chip">USD $ ▾</div>
+        <div class="action secondary">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+          Export
+        </div>
+      </div>
+
+      <div class="page">
+        <!-- form column -->
+        <div class="col-form">
+          <div class="hero-kicker">Your zakat year · 1447 AH</div>
+          <h1 class="hero-h">The annual reckoning.</h1>
+          <p class="hero-sub">Enter everything you own on your zakat date. Skip whatever doesn't apply. Not sure why a field is here or how to value it? Tap the small question mark beside it.</p>
+          <div class="steps">
+            <span class="done">Cash</span>
+            <span class="done">Gold &amp; silver</span>
+            <span class="on">Investments</span>
+            <span>Business</span>
+            <span>Loans</span>
+            <span>Debts</span>
+            <span>Review</span>
+          </div>
+
+          <!-- Section 01 -->
+          <div class="section">
+            <div class="sec-head">
+              <div class="sec-title-row"><span class="sec-no">01.</span><h2 class="sec-title">Cash &amp; bank</h2></div>
+              <div class="sec-sum">Subtotal <b>$4,200.00</b></div>
+            </div>
+            <div class="fields">
+              <div class="field"><label>Cash on hand <span class="q">?</span></label>
+                <div class="money"><span class="sym">$</span><div class="val">1,200.00</div></div></div>
+              <div class="field"><label>Checking accounts <span class="q">?</span></label>
+                <div class="money"><span class="sym">$</span><div class="val">3,000.00</div></div></div>
+              <div class="field"><label>Savings accounts <span class="q">?</span></label>
+                <div class="money empty"><span class="sym">$</span><div class="val">0.00</div></div></div>
+              <div class="field"><label>Foreign currency held <span class="q">?</span></label>
+                <div class="money empty"><span class="sym">$</span><div class="val">0.00</div></div></div>
+            </div>
+            <div class="row-add">＋ Add another account</div>
+          </div>
+
+          <!-- Section 02 -->
+          <div class="section">
+            <div class="sec-head">
+              <div class="sec-title-row"><span class="sec-no">02.</span><h2 class="sec-title">Gold &amp; silver</h2></div>
+              <div class="sec-sum">Subtotal <b>$3,780.00</b></div>
+            </div>
+            <div class="fields three">
+              <div class="field"><label>Gold held for the year <span class="q">?</span></label>
+                <div class="money"><span class="sym">g</span><div class="val">42.0</div></div></div>
+              <div class="field"><label>Silver held for the year <span class="q">?</span></label>
+                <div class="money empty"><span class="sym">g</span><div class="val">0.0</div></div></div>
+              <div class="field"><label>Jewelry (personal use) <span class="q">?</span></label>
+                <div class="money empty"><span class="sym">$</span><div class="val">0.00</div></div></div>
+            </div>
+            <p style="font-size:11.5px;color:#605d5d;margin-top:12px;font-style:italic">Valued at today's spot price · $90.00 / g · London PM fix</p>
+          </div>
+
+          <!-- Section 03 — active -->
+          <div class="section">
+            <div class="sec-head">
+              <div class="sec-title-row"><span class="sec-no">03.</span><h2 class="sec-title" style="color:var(--color-accent-700)">Investments</h2></div>
+              <div class="sec-sum">Subtotal <b>$10,440.00</b></div>
+            </div>
+            <div class="fields">
+              <div class="field"><label>Stocks &amp; ETFs (market value) <span class="q">?</span></label>
+                <div class="money focus"><span class="sym">$</span><div class="val">8,240.00</div></div></div>
+              <div class="field"><label>Mutual funds <span class="q">?</span></label>
+                <div class="money"><span class="sym">$</span><div class="val">1,200.00</div></div></div>
+              <div class="field"><label>Cryptocurrency <span class="q">?</span></label>
+                <div class="money"><span class="sym">$</span><div class="val">1,000.00</div></div></div>
+              <div class="field"><label>Retirement accounts (accessible) <span class="q">?</span></label>
+                <div class="money empty"><span class="sym">$</span><div class="val">0.00</div></div></div>
+              <div class="field"><label>Rental income received <span class="q">?</span></label>
+                <div class="money empty"><span class="sym">$</span><div class="val">0.00</div></div></div>
+              <div class="field"><label>Pension (vested, accessible) <span class="q">?</span></label>
+                <div class="money empty"><span class="sym">$</span><div class="val">0.00</div></div></div>
+            </div>
+          </div>
+
+          <!-- Section 04 collapsed -->
+          <div class="section" style="opacity:.5">
+            <div class="sec-head">
+              <div class="sec-title-row"><span class="sec-no">04.</span><h2 class="sec-title">Business assets</h2></div>
+              <div class="sec-sum">Not started · <span style="color:var(--color-accent-700)">Begin ▸</span></div>
+            </div>
+          </div>
+          <div class="section" style="opacity:.5">
+            <div class="sec-head">
+              <div class="sec-title-row"><span class="sec-no">05.</span><h2 class="sec-title">Loans given</h2></div>
+              <div class="sec-sum">Not started · <span style="color:var(--color-accent-700)">Begin ▸</span></div>
+            </div>
+          </div>
+          <div class="section" style="opacity:.5">
+            <div class="sec-head">
+              <div class="sec-title-row"><span class="sec-no">06.</span><h2 class="sec-title">Debts owed</h2></div>
+              <div class="sec-sum">Not started · <span style="color:var(--color-accent-700)">Begin ▸</span></div>
+            </div>
+          </div>
+          <div class="section" style="opacity:.5">
+            <div class="sec-head">
+              <div class="sec-title-row"><span class="sec-no">07.</span><h2 class="sec-title">Agriculture &amp; livestock</h2></div>
+              <div class="sec-sum">Not started · <span style="color:var(--color-accent-700)">Begin ▸</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- rail -->
+        <div class="col-rail">
+          <div class="rail-block">
+            <div class="rail-kicker">Zakatable assets</div>
+            <div class="rail-h">$18,420<span style="font-size:20px;color:#605d5d">.00</span></div>
+            <div class="rail-note">3 of 7 sections complete</div>
+          </div>
+
+          <div class="rail-hr"></div>
+
+          <div class="rail-block">
+            <div class="rail-kicker">Nisab threshold</div>
+            <div class="rail-line" style="margin-top:6px"><span>Silver · 612.36g</span><b>$612</b></div>
+            <div class="rail-line" style="margin-top:4px"><span>Gold · 87.48g</span><b>$7,873</b></div>
+            <div class="nisab-bar"><i style="width:100%"></i></div>
+            <div style="font-size:11.5px;color:var(--color-accent-700);display:flex;align-items:center;gap:6px">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>
+              Above nisab · zakat is due
+            </div>
+          </div>
+
+          <div class="rail-hr"></div>
+
+          <div class="rail-block">
+            <div class="rail-kicker">Zakat due · 2.5%</div>
+            <div class="zakat-num">$460.50</div>
+            <div class="rail-note">Updated as you type</div>
+          </div>
+
+          <div class="rail-hr"></div>
+
+          <div class="rail-block">
+            <div class="rail-kicker">This session</div>
+            <div class="kv"><span>Zakat date</span><b>15 Ramadan 1447</b></div>
+            <div class="kv"><span>Gregorian</span><b>Mar 12, 2026</b></div>
+            <div class="kv"><span>Currency</span><b>USD</b></div>
+            <div class="kv"><span>Method</span><b>Silver nisab</b></div>
+          </div>
+
+          <div class="rail-actions">
+            <div class="action solid" style="justify-content:center">Review &amp; finalize</div>
+            <div class="action secondary" style="justify-content:center">Save for later</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Floating chat -->
+      <div class="fab-wrap">
+        <div class="fab-tip">Ask about zakat</div>
+        <div class="fab">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span class="ping"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═════════ Screen 2 — With chatbot open + inline "?" context ═════════ -->
+  <div class="screen" id="s2">
+    <div class="screen-label"><b>02</b> · Chatbot open — asked from a field's "?"</div>
+    <div class="frame desktop" style="position:relative">
+      <div class="nav">
+        <div class="brand">Zakat<em>·</em>book</div>
+        <div class="nav-links"><a class="on">Calculator</a><a>Guide</a><a>History</a><a>About zakat</a></div>
+        <div style="flex:1"></div>
+        <div class="meta-chip">15 Ramadan 1447 AH</div>
+        <div class="meta-chip">USD $ ▾</div>
+        <div class="action secondary">Export</div>
+      </div>
+
+      <div class="page">
+        <div class="col-form">
+          <div class="section" style="padding-top:8px">
+            <div class="sec-head">
+              <div class="sec-title-row"><span class="sec-no">03.</span><h2 class="sec-title">Investments</h2></div>
+              <div class="sec-sum">Subtotal <b>$10,440.00</b></div>
+            </div>
+            <div class="fields">
+              <div class="field"><label>Stocks &amp; ETFs (market value) <span class="q">?</span></label>
+                <div class="money"><span class="sym">$</span><div class="val">8,240.00</div></div></div>
+              <div class="field"><label>Mutual funds <span class="q">?</span></label>
+                <div class="money"><span class="sym">$</span><div class="val">1,200.00</div></div></div>
+              <!-- highlighted field being asked about -->
+              <div class="field"><label style="color:var(--color-accent-700)">Cryptocurrency <span class="q" style="border-color:var(--color-accent);color:var(--color-accent-700);background:color-mix(in srgb,var(--color-accent) 12%,transparent)">?</span></label>
+                <div class="money focus"><span class="sym">$</span><div class="val">1,000.00</div></div>
+                <div style="font-size:11px;color:var(--color-accent-700);margin-top:4px;font-style:italic">Asking the guide about this field ↴</div>
+              </div>
+              <div class="field"><label>Retirement (accessible) <span class="q">?</span></label>
+                <div class="money empty"><span class="sym">$</span><div class="val">0.00</div></div></div>
+              <div class="field"><label>Rental income received <span class="q">?</span></label>
+                <div class="money empty"><span class="sym">$</span><div class="val">0.00</div></div></div>
+              <div class="field"><label>Pension (vested) <span class="q">?</span></label>
+                <div class="money empty"><span class="sym">$</span><div class="val">0.00</div></div></div>
+            </div>
+          </div>
+
+          <div class="section" style="opacity:.4">
+            <div class="sec-head">
+              <div class="sec-title-row"><span class="sec-no">04.</span><h2 class="sec-title">Business assets</h2></div>
+              <div class="sec-sum">Not started</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-rail">
+          <div class="rail-block">
+            <div class="rail-kicker">Zakat due · 2.5%</div>
+            <div class="zakat-num">$460.50</div>
+          </div>
+          <div class="rail-hr"></div>
+          <div class="rail-block">
+            <div class="rail-kicker">Zakatable assets</div>
+            <div class="rail-h">$18,420</div>
+            <div class="rail-note">3 of 7 sections</div>
+          </div>
+          <div class="rail-hr"></div>
+          <div class="rail-block">
+            <div class="rail-kicker">Nisab</div>
+            <div class="rail-line" style="margin-top:6px"><span>Silver · $612</span><b>✓</b></div>
+            <div class="nisab-bar"><i style="width:100%"></i></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- chat popover -->
+      <div class="chat">
+        <div class="chat-head">
+          <span class="dot"></span>
+          <h5>Zakat guide</h5>
+          <span style="font-size:11px;color:#605d5d;margin-left:8px">Online</span>
+          <span class="close">✕</span>
+        </div>
+        <div class="chat-context">
+          <span>Asking about · <b>Cryptocurrency</b></span>
+          <span style="color:var(--color-accent-700);cursor:pointer">Clear context</span>
+        </div>
+        <div class="chat-body">
+          <div class="msg">Assalamu alaikum. You're asking about <b>Cryptocurrency</b>. What would you like to know?</div>
+          <div class="quick">
+            <span class="pill">Is crypto zakatable?</span>
+            <span class="pill">How do I value it?</span>
+            <span class="pill">What about staking rewards?</span>
+          </div>
+          <div class="msg me">Is crypto zakatable at all?</div>
+          <div class="msg">
+            Yes. The majority contemporary view treats cryptocurrency as a zakatable asset because it functions as a store of value and medium of exchange, similar to modern currency.
+            <br><br>Enter its <b>fair market value in USD on your zakat date</b> — not what you paid for it. Coins held long-term and coins for trading are both counted at current value.
+            <div class="cite">AMJA resolution 2019 · Fiqh Council of North America · see full Guide</div>
+          </div>
+          <div class="msg" style="background:transparent;border:1px dashed var(--color-divider);color:#605d5d;font-style:italic">Would you like me to <a href="#" style="color:var(--color-accent-700)">open the field</a> and enter today's value from your connected wallet?</div>
+        </div>
+        <div class="chat-input">
+          <div class="box">Ask a follow-up about cryptocurrency…</div>
+          <div class="send">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═════════ Screen 3 — Results / review ═════════ -->
+  <div class="screen" id="s3">
+    <div class="screen-label"><b>03</b> · Results &amp; export</div>
+    <div class="frame desktop">
+      <div class="nav">
+        <div class="brand">Zakat<em>·</em>book</div>
+        <div class="nav-links"><a>Calculator</a><a>Guide</a><a class="on">History</a><a>About zakat</a></div>
+        <div style="flex:1"></div>
+        <div class="meta-chip">15 Ramadan 1447 AH</div>
+        <div class="meta-chip">USD $</div>
+      </div>
+
+      <div class="result-hero">
+        <div class="badge">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+          Zakat is due — 1447 AH
+        </div>
+        <div class="result-num">$460.50</div>
+        <p style="font-size:15px;color:#605d5d;max-width:560px;margin:0 auto;font-family:var(--font-heading)">Calculated on <b>$18,420.00</b> of zakatable assets at 2.5%, above the silver nisab of $612.</p>
+        <div style="display:flex;gap:10px;justify-content:center;margin-top:22px">
+          <div class="action primary">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+            Export PDF
+          </div>
+          <div class="action secondary">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13"/></svg>
+            Share
+          </div>
+          <div class="action secondary">Save to history</div>
+        </div>
+      </div>
+
+      <div class="result-grid">
+        <div class="result-break">
+          <h3 style="font-size:16px;letter-spacing:.1em;text-transform:uppercase;color:#605d5d;font-weight:600;margin:0 0 14px">Breakdown</h3>
+
+          <div class="break-row"><span class="k">Cash &amp; bank</span><span class="v">$4,200.00</span><span class="z">$105.00</span></div>
+          <div class="break-row"><span class="k">Gold &amp; silver</span><span class="v">$3,780.00</span><span class="z">$94.50</span></div>
+          <div class="break-row"><span class="k">Investments</span><span class="v">$10,440.00</span><span class="z">$261.00</span></div>
+          <div class="break-row"><span class="k">Business assets</span><span class="v">$0.00</span><span class="z">—</span></div>
+          <div class="break-row"><span class="k">Loans given (recoverable)</span><span class="v">$0.00</span><span class="z">—</span></div>
+          <div class="break-row"><span class="k">Debts owed (deductible)</span><span class="v" style="color:var(--color-accent-700)">−$0.00</span><span class="z">—</span></div>
+          <div class="break-row"><span class="k">Agriculture &amp; livestock</span><span class="v">$0.00</span><span class="z">—</span></div>
+
+          <div style="margin-top:24px;padding:18px;border:1px solid var(--color-accent);border-radius:4px;display:flex;justify-content:space-between;align-items:baseline">
+            <div>
+              <div style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--color-accent-700)">Total zakat due · 2.5%</div>
+              <div style="font-family:var(--font-heading);font-size:32px;color:var(--color-accent-700);margin-top:4px">$460.50</div>
+            </div>
+            <div class="action primary">Mark as paid</div>
+          </div>
+        </div>
+
+        <aside class="result-side">
+          <h4 style="font-family:var(--font-heading);font-weight:600;font-size:18px;margin:0 0 4px">Your zakat year</h4>
+          <div style="font-size:12px;color:#605d5d;margin-bottom:16px">A full lunar year has passed on the wealth held.</div>
+          <div class="kv"><span>Zakat date</span><b>15 Ramadan 1447</b></div>
+          <div class="kv"><span>Gregorian</span><b>Mar 12, 2026</b></div>
+          <div class="kv"><span>Last year's date</span><b>26 Ramadan 1446</b></div>
+          <div class="kv"><span>Method</span><b>Silver nisab</b></div>
+          <div class="kv"><span>Currency</span><b>USD</b></div>
+
+          <div class="rail-hr"></div>
+
+          <h4 style="font-family:var(--font-heading);font-weight:600;font-size:18px;margin:0 0 8px">Where to give</h4>
+          <p style="font-size:12.5px;color:#605d5d;line-height:1.6;margin:0 0 14px">Zakat may be given to any of the eight categories named in Sūrat al-Tawbah (9:60). Verified charities honoring those categories are listed in the Guide.</p>
+          <div class="action secondary" style="width:100%">Browse verified charities ▸</div>
+
+          <div class="rail-hr"></div>
+
+          <h4 style="font-family:var(--font-heading);font-weight:600;font-size:18px;margin:0 0 6px">Compare to last year</h4>
+          <div style="font-size:13px;color:#605d5d">You gave <b style="color:var(--color-text)">$382.00</b> in 1446. This year is <b style="color:var(--color-accent-700)">+$78.50</b>.</div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═════════ Screen 4 — Mobile ═════════ -->
+  <div class="screen" id="s4">
+    <div class="screen-label"><b>04</b> · Mobile — form &amp; contextual chat sheet</div>
+    <div class="screen-row">
+      <!-- phone A: home / calculator scrolling -->
+      <div class="frame phone" style="position:relative;overflow:hidden">
+        <div class="m-status"><span>9:41</span><span>􀛨 􀋨 􀛲</span></div>
+        <div class="m-top">
+          <div class="brand" style="font-size:17px">Zakat<em>·</em>book</div>
+          <div style="flex:1"></div>
+          <div class="meta-chip" style="font-size:10.5px;padding:3px 8px">USD</div>
+          <div class="meta-chip" style="font-size:10.5px;padding:3px 8px">1447 AH</div>
+        </div>
+        <div class="m-hero">
+          <div class="kk">Your zakat year</div>
+          <h1>The annual reckoning.</h1>
+          <p>Fill what applies. Skip the rest.</p>
+        </div>
+        <div class="m-total">
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:#605d5d;letter-spacing:.08em;text-transform:uppercase"><span>Running total</span><span>3 / 7 sections</span></div>
+          <div style="font-family:var(--font-heading);font-size:28px;margin:6px 0;font-variant-numeric:tabular-nums">$18,420.00</div>
+          <div class="nisab-bar"><i style="width:100%"></i></div>
+          <div style="font-size:11.5px;color:var(--color-accent-700);display:flex;align-items:center;gap:6px">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>
+            Above nisab · zakat due <b style="margin-left:auto">$460.50</b>
+          </div>
+        </div>
+
+        <div class="m-section">
+          <div class="sec-head"><div class="sec-title-row"><span class="sec-no">01.</span><span class="sec-title" style="font-size:19px">Cash &amp; bank</span></div><div class="sec-sum"><b>$4,200</b></div></div>
+          <div class="m-fields">
+            <div class="field"><label>Cash on hand <span class="q">?</span></label><div class="money"><span class="sym">$</span><div class="val">1,200.00</div></div></div>
+            <div class="field"><label>Checking <span class="q">?</span></label><div class="money"><span class="sym">$</span><div class="val">3,000.00</div></div></div>
+            <div class="field"><label>Savings <span class="q">?</span></label><div class="money empty"><span class="sym">$</span><div class="val">0.00</div></div></div>
+          </div>
+        </div>
+
+        <div class="m-section" style="opacity:.6">
+          <div class="sec-head"><div class="sec-title-row"><span class="sec-no">02.</span><span class="sec-title" style="font-size:19px">Gold &amp; silver</span></div><div class="sec-sum">Tap ▸</div></div>
+        </div>
+
+        <div class="m-foot">
+          <div style="flex:1">
+            <div style="font-size:10.5px;color:#605d5d;letter-spacing:.08em;text-transform:uppercase">Zakat due</div>
+            <div style="font-family:var(--font-heading);color:var(--color-accent-700);font-size:22px;font-variant-numeric:tabular-nums">$460.50</div>
+          </div>
+          <div class="action solid" style="padding:9px 14px">Review</div>
+        </div>
+
+        <div class="fab-wrap" style="right:14px;bottom:78px">
+          <div class="fab" style="width:48px;height:48px">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span class="ping"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- phone B: contextual chat sheet -->
+      <div class="frame phone" style="overflow:hidden">
+        <div class="m-status"><span>9:41</span><span>􀛨 􀋨 􀛲</span></div>
+        <div class="m-top">
+          <div style="font-size:12px;color:#605d5d">◂ Cash &amp; bank</div>
+          <div style="flex:1;text-align:center;font-family:var(--font-heading);font-weight:600;font-size:14px">Zakat guide</div>
+          <div style="font-size:12px;color:var(--color-accent-700)">Close</div>
+        </div>
+        <div style="padding:14px 20px;background:var(--color-surface);border-bottom:1px solid var(--color-divider)">
+          <div style="font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#605d5d">Asking about</div>
+          <div style="font-family:var(--font-heading);font-weight:600;font-size:15px;margin-top:2px">Savings account · $0.00</div>
+        </div>
+        <div style="padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-height:490px">
+          <div class="msg">Hi — I can explain what belongs in <b>Savings</b>, how to value it, and whether it counts. What would you like to know?</div>
+          <div class="quick">
+            <span class="pill">Do fixed deposits count?</span>
+            <span class="pill">Interest earned?</span>
+            <span class="pill">Joint accounts?</span>
+          </div>
+          <div class="msg me">Do fixed deposits count?</div>
+          <div class="msg">
+            Yes. The principal is zakatable at its current value on your zakat date, even if it's locked in.
+            <br><br>Interest earned on it is treated separately — the majority view is to give it away in charity, but not to count it as zakat.
+            <div class="cite">Fiqh Council · see full Guide</div>
+          </div>
+          <div class="msg me">And what if it's a joint account with my spouse?</div>
+          <div class="msg" style="background:color-mix(in srgb,var(--color-accent) 8%,transparent);border:1px dashed var(--color-accent);color:var(--color-text)">
+            <span style="display:inline-block;width:14px;height:14px;border:1.5px solid var(--color-accent);border-radius:50%;border-right-color:transparent;animation:none;margin-right:6px;vertical-align:-3px"></span>
+            Guide is typing…
+          </div>
+        </div>
+        <div class="chat-input" style="background:var(--color-bg)">
+          <div class="box">Ask about savings…</div>
+          <div class="send"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</x-dc>
+</body>
+</html>
