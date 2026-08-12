@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { SECTIONS, computeZakat, type MetalPrices } from "@/lib/zakat";
+import { applyPriceOverrides, type FxRates } from "@/lib/fx";
 import { useStore } from "@/lib/store";
 import { Nav } from "./Nav";
 import { SectionCard } from "./SectionCard";
@@ -12,30 +13,72 @@ import { CheckIcon } from "./Icon";
 
 interface Props {
   initialPrices: MetalPrices;
+  initialFx: FxRates;
 }
 
-export function Calculator({ initialPrices }: Props) {
-  const { values, settings, prices, setPrices, hydrated } = useStore();
+export function Calculator({ initialPrices, initialFx }: Props) {
+  const { values, settings, prices, setPrices, fx, setFx, priceOverrides, hydrated } = useStore();
   const [chatOpen, setChatOpen] = useState(false);
   const [askingFieldId, setAskingFieldId] = useState<string | null>(null);
+  const [activeSectionId, setActiveSectionId] = useState<string>(SECTIONS[0].id);
 
-  // Store the server-provided prices in the client so recomputes are cheap.
+  // Track which section is currently under the sticky checklist bar, so the
+  // matching button can be highlighted as the user scrolls (or right after
+  // they click one — see scrollToSection below).
   useEffect(() => {
+    const els = SECTIONS.map((s) => document.getElementById(`section-${s.id}`)).filter(
+      (el): el is HTMLElement => el !== null,
+    );
+    if (els.length === 0) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.filter((e) => e.isIntersecting);
+        if (visible.length === 0) return;
+        const topMost = visible.reduce((a, b) =>
+          a.boundingClientRect.top < b.boundingClientRect.top ? a : b,
+        );
+        setActiveSectionId(topMost.target.id.replace("section-", ""));
+      },
+      { rootMargin: "-96px 0px -70% 0px", threshold: 0 },
+    );
+    els.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+
+  // Store the server-provided prices/fx in the client so recomputes are
+  // cheap. Runs once on mount — setPrices/setFx below would otherwise
+  // retrigger this effect forever if `prices`/`fx` stayed in the deps.
+  const didInit = useRef(false);
+  useEffect(() => {
+    if (didInit.current) return;
+    didInit.current = true;
     if (!prices || prices.fetchedAt === "fallback") {
       setPrices(initialPrices);
+    }
+    if (!fx || fx.fetchedAt === "fallback") {
+      setFx(initialFx);
     }
     // Also refresh in background so a stale localStorage doesn't hang around.
     fetch("/api/prices")
       .then((r) => r.json())
       .then((p) => setPrices(p as MetalPrices))
       .catch(() => {});
-  }, [initialPrices, prices, setPrices]);
+    fetch("/api/fx")
+      .then((r) => r.json())
+      .then((f) => setFx(f as FxRates))
+      .catch(() => {});
+  }, [initialPrices, initialFx, prices, fx, setPrices, setFx]);
 
   const activePrices = prices ?? initialPrices;
+  const activeFx = fx ?? initialFx;
+  const effectivePrices = useMemo(
+    () => applyPriceOverrides(activePrices, priceOverrides, activeFx, settings.currency),
+    [activePrices, priceOverrides, activeFx, settings.currency],
+  );
 
   const computation = useMemo(
-    () => computeZakat(values, activePrices, settings.nisabMethod),
-    [values, activePrices, settings.nisabMethod],
+    () => computeZakat(values, effectivePrices, activeFx, settings.currency, settings.nisabMethod),
+    [values, effectivePrices, activeFx, settings.currency, settings.nisabMethod],
   );
 
   function askAboutField(fieldId: string) {
@@ -45,6 +88,12 @@ export function Calculator({ initialPrices }: Props) {
   function openChatGeneral() {
     setAskingFieldId(null);
     setChatOpen(true);
+  }
+  function scrollToSection(sectionId: string) {
+    setActiveSectionId(sectionId);
+    document
+      .getElementById(`section-${sectionId}`)
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   return (
@@ -106,9 +155,14 @@ export function Calculator({ initialPrices }: Props) {
               const sub = computation.perSection.find((p) => p.section === s.id);
               const filled = (sub?.subtotal || 0) > 0;
               return (
-                <span key={s.id} className={filled ? "done" : ""}>
+                <button
+                  key={s.id}
+                  type="button"
+                  className={`${filled ? "done" : ""} ${activeSectionId === s.id ? "current" : ""}`.trim()}
+                  onClick={() => scrollToSection(s.id)}
+                >
                   {s.title}
-                </span>
+                </button>
               );
             })}
           </div>
@@ -118,7 +172,8 @@ export function Calculator({ initialPrices }: Props) {
               key={section.id}
               section={section}
               active={i === 0}
-              prices={activePrices}
+              prices={effectivePrices}
+              fx={activeFx}
               askingFieldId={askingFieldId}
               onAskGuide={askAboutField}
             />
@@ -127,9 +182,9 @@ export function Calculator({ initialPrices }: Props) {
           {hydrated && (
             <p style={{ marginTop: 40, fontSize: 12, color: "var(--color-text-mute)" }}>
               Values priced at {settings.currencySymbol}
-              {activePrices.goldPerGram.toFixed(2)} / g gold ·{" "}
+              {effectivePrices.goldPerGram.toFixed(2)} / g gold ·{" "}
               {settings.currencySymbol}
-              {activePrices.silverPerGram.toFixed(2)} / g silver
+              {effectivePrices.silverPerGram.toFixed(2)} / g silver
               {activePrices.fetchedAt !== "fallback" && (
                 <> · fetched {new Date(activePrices.fetchedAt).toLocaleTimeString()}</>
               )}

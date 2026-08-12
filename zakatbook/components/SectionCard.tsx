@@ -3,14 +3,18 @@
 import { useState } from "react";
 import type { SectionSpec, MetalPrices } from "@/lib/zakat";
 import { sectionSubtotal } from "@/lib/zakat";
+import type { FxRates } from "@/lib/fx";
+import { CURRENCIES } from "@/lib/currencies";
 import { useStore } from "@/lib/store";
-import { MoneyField } from "./MoneyField";
-import { PlusIcon, TrashIcon } from "./Icon";
+import { MoneyField, type PriceHint } from "./MoneyField";
+import { ChevronRightIcon, PlusIcon, TrashIcon } from "./Icon";
 
 interface Props {
   section: SectionSpec;
   active?: boolean;
+  /** Gold/silver price per gram, already resolved to the base currency. */
   prices: MetalPrices;
+  fx: FxRates;
   askingFieldId: string | null;
   onAskGuide: (fieldId: string) => void;
 }
@@ -22,24 +26,41 @@ function formatMoney(n: number, symbol: string): string {
   })}`;
 }
 
-export function SectionCard({ section, active, prices, askingFieldId, onAskGuide }: Props) {
+export function SectionCard({ section, active, prices, fx, askingFieldId, onAskGuide }: Props) {
   const {
     values,
     settings,
     setFieldValue,
+    setFieldCurrency,
     addCustomRow,
     removeCustomRow,
     updateCustomRow,
+    priceOverrides,
+    setPriceOverride,
   } = useStore();
   const sv = values[section.id];
-  const subtotal = sectionSubtotal(section, sv, prices);
+  const subtotal = sectionSubtotal(section, sv, prices, fx, settings.currency);
+  const [collapsed, setCollapsed] = useState(false);
 
   const useThree = section.fields.length === 3 && section.id === "metals";
 
   return (
-    <div className={`section ${active ? "" : ""}`}>
-      <div className="sec-head">
+    <div className={`section ${active ? "" : ""}`} id={`section-${section.id}`}>
+      <div
+        className="sec-head"
+        role="button"
+        tabIndex={0}
+        aria-expanded={!collapsed}
+        onClick={() => setCollapsed((c) => !c)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            setCollapsed((c) => !c);
+          }
+        }}
+      >
         <div className="sec-title-row">
+          <ChevronRightIcon size={14} className={`sec-chevron ${collapsed ? "" : "open"}`} />
           <span className="sec-no">{section.number}.</span>
           <h2 className={`sec-title ${active ? "active" : ""}`}>{section.title}</h2>
         </div>
@@ -48,17 +69,37 @@ export function SectionCard({ section, active, prices, askingFieldId, onAskGuide
         </div>
       </div>
 
+      {!collapsed && (
+      <>
       <div className={`fields ${useThree ? "three" : ""}`}>
-        {section.fields.map((field) => (
-          <MoneyField
-            key={field.id}
-            field={field}
-            value={sv.fields[field.id] ?? 0}
-            onChange={(v) => setFieldValue(section.id, field.id, v)}
-            onAskGuide={() => onAskGuide(field.id)}
-            asking={askingFieldId === field.id}
-          />
-        ))}
+        {section.fields.map((field) => {
+          const metal = field.id === "gold-g" ? "gold" : field.id === "silver-g" ? "silver" : null;
+          const priceHint: PriceHint | undefined = metal
+            ? {
+                value: metal === "gold" ? prices.goldPerGram : prices.silverPerGram,
+                isOverride:
+                  (metal === "gold" ? priceOverrides.goldPerGram : priceOverrides.silverPerGram) !=
+                  null,
+                symbol: settings.currencySymbol,
+                onChange: (v) => setPriceOverride(metal, v),
+                onReset: () => setPriceOverride(metal, null),
+              }
+            : undefined;
+
+          return (
+            <MoneyField
+              key={field.id}
+              field={field}
+              value={sv.fields[field.id] ?? 0}
+              currency={sv.fieldCurrency[field.id] ?? settings.currency}
+              onChange={(v) => setFieldValue(section.id, field.id, v)}
+              onCurrencyChange={(c) => setFieldCurrency(section.id, field.id, c)}
+              onAskGuide={() => onAskGuide(field.id)}
+              asking={askingFieldId === field.id}
+              priceHint={priceHint}
+            />
+          );
+        })}
       </div>
 
       {section.note && <p className="section-note">{section.note}</p>}
@@ -79,16 +120,23 @@ export function SectionCard({ section, active, prices, askingFieldId, onAskGuide
               <div className="money custom">
                 <span className="sym">
                   <select
-                    value={row.unit}
-                    onChange={(e) =>
-                      updateCustomRow(section.id, row.id, {
-                        unit: e.target.value as "currency" | "gram",
-                      })
-                    }
+                    value={row.unit === "gram" ? "gram" : row.currency ?? settings.currency}
+                    onChange={(e) => {
+                      const v = e.target.value;
+                      if (v === "gram") {
+                        updateCustomRow(section.id, row.id, { unit: "gram" });
+                      } else {
+                        updateCustomRow(section.id, row.id, { unit: "currency", currency: v });
+                      }
+                    }}
                     aria-label="Unit"
                   >
-                    <option value="currency">{settings.currencySymbol}</option>
-                    <option value="gram">g</option>
+                    {CURRENCIES.map((c) => (
+                      <option key={c.code} value={c.code}>
+                        {c.code}
+                      </option>
+                    ))}
+                    <option value="gram">g (grams)</option>
                   </select>
                 </span>
                 <input
@@ -132,6 +180,8 @@ export function SectionCard({ section, active, prices, askingFieldId, onAskGuide
         >
           <PlusIcon size={12} /> {section.addableLabel || "Add another row"}
         </button>
+      )}
+      </>
       )}
     </div>
   );

@@ -2,22 +2,12 @@
 
 import Link from "next/link";
 import { useStore } from "@/lib/store";
+import { CURRENCIES } from "@/lib/currencies";
 import { CalendarIcon, DownloadIcon } from "./Icon";
 
 interface NavProps {
   active: "calculator" | "guide" | "history" | "about";
 }
-
-const CURRENCIES: Array<{ code: string; symbol: string }> = [
-  { code: "USD", symbol: "$" },
-  { code: "EUR", symbol: "€" },
-  { code: "GBP", symbol: "£" },
-  { code: "PKR", symbol: "₨" },
-  { code: "INR", symbol: "₹" },
-  { code: "AED", symbol: "د.إ" },
-  { code: "SAR", symbol: "﷼" },
-  { code: "MYR", symbol: "RM" },
-];
 
 export function Nav({ active }: NavProps) {
   const { settings, updateSettings } = useStore();

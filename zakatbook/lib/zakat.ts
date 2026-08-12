@@ -9,6 +9,9 @@
  * arithmetic and shape, safe to import from server or client.
  */
 
+import { convert } from "./fx";
+import type { FxRates } from "./fx";
+
 export type FieldUnit = "currency" | "gram";
 
 export interface FieldSpec {
@@ -151,9 +154,13 @@ export interface CustomRow {
   label: string;
   unit: FieldUnit;
   value: number;
+  /** Currency code for `unit === "currency"` rows; defaults to the base currency when unset. */
+  currency?: string;
 }
 export interface SectionValues {
   fields: Record<string, number>;   // keyed by FieldSpec.id
+  /** Currency code per currency-unit field id; defaults to the base currency when unset. */
+  fieldCurrency: Record<string, string>;
   custom: CustomRow[];
 }
 export type FormValues = Record<SectionId, SectionValues>;
@@ -163,7 +170,7 @@ export function emptyFormValues(): FormValues {
   for (const s of SECTIONS) {
     const fields: Record<string, number> = {};
     for (const f of s.fields) fields[f.id] = 0;
-    out[s.id] = { fields, custom: [] };
+    out[s.id] = { fields, fieldCurrency: {}, custom: [] };
   }
   return out;
 }
@@ -183,22 +190,28 @@ export interface MetalPrices {
 
 /**
  * Compute a section's currency subtotal, resolving gram weights to currency
- * via the passed-in prices. Debts return positive amounts here — the top-level
- * calculation subtracts them as a group.
+ * via the passed-in prices (already expressed in `baseCurrency`) and
+ * converting each currency-unit field from its own tagged currency via `fx`.
+ * Debts return positive amounts here — the top-level calculation subtracts
+ * them as a group.
  */
 export function sectionSubtotal(
   section: SectionSpec,
   values: SectionValues,
   prices: MetalPrices,
+  fx: FxRates,
+  baseCurrency: string,
 ): number {
   let total = 0;
 
   for (const f of section.fields) {
     const raw = values.fields[f.id] ?? 0;
-    total += valueInCurrency(raw, f.id, f.unit, prices);
+    const currency = values.fieldCurrency[f.id] ?? baseCurrency;
+    total += valueInCurrency(raw, f.id, f.unit, currency, prices, fx, baseCurrency);
   }
   for (const row of values.custom) {
-    total += valueInCurrency(row.value, row.id, row.unit, prices);
+    const currency = row.currency ?? baseCurrency;
+    total += valueInCurrency(row.value, row.id, row.unit, currency, prices, fx, baseCurrency);
   }
   return round2(total);
 }
@@ -207,12 +220,16 @@ function valueInCurrency(
   raw: number,
   fieldId: string,
   unit: FieldUnit,
+  currency: string,
   prices: MetalPrices,
+  fx: FxRates,
+  baseCurrency: string,
 ): number {
   if (!Number.isFinite(raw) || raw <= 0) return 0;
-  if (unit === "currency") return raw;
+  if (unit === "currency") return convert(raw, currency, baseCurrency, fx);
   // gram: only "gold-g" and "silver-g" have meaningful conversion in the spec,
   // but any custom gram row is treated as silver by default (rare case).
+  // `prices` is already expressed in baseCurrency, so no further fx step here.
   if (fieldId === "gold-g") return raw * prices.goldPerGram;
   return raw * prices.silverPerGram; // silver default for grams
 }
@@ -244,6 +261,8 @@ export interface ZakatComputation {
 export function computeZakat(
   values: FormValues,
   prices: MetalPrices,
+  fx: FxRates,
+  baseCurrency: string,
   nisabMethod: NisabMethod = "silver",
 ): ZakatComputation {
   let totalAssets = 0;
@@ -253,7 +272,7 @@ export function computeZakat(
 
   for (const section of SECTIONS) {
     const sv = values[section.id];
-    const subtotal = sectionSubtotal(section, sv, prices);
+    const subtotal = sectionSubtotal(section, sv, prices, fx, baseCurrency);
     if (subtotal > 0) filled++;
 
     // Debts are subtracted from the pot; they aren't zakatable themselves.
@@ -268,7 +287,7 @@ export function computeZakat(
     // fields at their listed rates and livestock at the standard 2.5%.
     let sectionZakat = 0;
     if (section.id === "agri") {
-      sectionZakat = agriZakat(sv);
+      sectionZakat = agriZakat(sv, fx, baseCurrency);
     } else if (!isDeductible) {
       sectionZakat = round2(subtotal * ZAKAT_RATE);
     }
@@ -311,12 +330,17 @@ export function computeZakat(
   };
 }
 
-function agriZakat(sv: SectionValues): number {
-  const rain = sv.fields["crops-rain"] ?? 0;
-  const irrig = sv.fields["crops-irrigated"] ?? 0;
-  const stock = sv.fields["livestock"] ?? 0;
+function agriZakat(sv: SectionValues, fx: FxRates, baseCurrency: string): number {
+  const toBase = (fieldId: string, raw: number) =>
+    convert(raw, sv.fieldCurrency[fieldId] ?? baseCurrency, baseCurrency, fx);
+  const rain = toBase("crops-rain", sv.fields["crops-rain"] ?? 0);
+  const irrig = toBase("crops-irrigated", sv.fields["crops-irrigated"] ?? 0);
+  const stock = toBase("livestock", sv.fields["livestock"] ?? 0);
   // Custom rows in the agri section are treated at 2.5% as a safe default.
-  const custom = sv.custom.reduce((s, r) => s + (r.value || 0), 0);
+  const custom = sv.custom.reduce(
+    (s, r) => s + convert(r.value || 0, r.currency ?? baseCurrency, baseCurrency, fx),
+    0,
+  );
   return round2(rain * 0.10 + irrig * 0.05 + (stock + custom) * ZAKAT_RATE);
 }
 

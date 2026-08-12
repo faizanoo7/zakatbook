@@ -3,12 +3,14 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { computeZakat, type MetalPrices } from "@/lib/zakat";
+import { applyPriceOverrides, type FxRates } from "@/lib/fx";
 import { useStore } from "@/lib/store";
 import { Nav } from "./Nav";
 import { CheckIcon, DownloadIcon, ShareIcon } from "./Icon";
 
 interface Props {
   initialPrices: MetalPrices;
+  initialFx: FxRates;
 }
 
 function money(n: number, symbol: string): string {
@@ -18,21 +20,28 @@ function money(n: number, symbol: string): string {
   })}`;
 }
 
-export function Results({ initialPrices }: Props) {
+export function Results({ initialPrices, initialFx }: Props) {
   const {
     values,
     settings,
     prices,
+    fx,
+    priceOverrides,
     history,
     saveToHistory,
     markHistoryPaid,
   } = useStore();
   const activePrices = prices ?? initialPrices;
+  const activeFx = fx ?? initialFx;
+  const effectivePrices = useMemo(
+    () => applyPriceOverrides(activePrices, priceOverrides, activeFx, settings.currency),
+    [activePrices, priceOverrides, activeFx, settings.currency],
+  );
   const [savedId, setSavedId] = useState<string | null>(null);
 
   const computation = useMemo(
-    () => computeZakat(values, activePrices, settings.nisabMethod),
-    [values, activePrices, settings.nisabMethod],
+    () => computeZakat(values, effectivePrices, activeFx, settings.currency, settings.nisabMethod),
+    [values, effectivePrices, activeFx, settings.currency, settings.nisabMethod],
   );
 
   const lastYear = history.find((h) => h.paidAt);
@@ -188,8 +197,8 @@ export function Results({ initialPrices }: Props) {
           </div>
 
           <p style={{ marginTop: 24, fontSize: 12, color: "var(--color-text-mute)" }}>
-            Priced at {money(activePrices.goldPerGram, settings.currencySymbol)} / g gold ·{" "}
-            {money(activePrices.silverPerGram, settings.currencySymbol)} / g silver
+            Priced at {money(effectivePrices.goldPerGram, settings.currencySymbol)} / g gold ·{" "}
+            {money(effectivePrices.silverPerGram, settings.currencySymbol)} / g silver
             {activePrices.fetchedAt !== "fallback" && (
               <>
                 {" "}· fetched {new Date(activePrices.fetchedAt).toLocaleString()}

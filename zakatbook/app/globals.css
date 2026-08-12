@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Lora:wght@400;500;600&display=swap');
 @import "tailwindcss";
 
 /*
@@ -39,8 +38,8 @@
   --color-accent-800: #5a3b0a;
   --color-accent-900: #3a270d;
 
-  --font-heading: "Cormorant Garamond", "EB Garamond", Garamond, "Palatino Linotype", Palatino, "Times New Roman", serif;
-  --font-body: "Lora", "Iowan Old Style", Georgia, "Times New Roman", serif;
+  --font-heading: Arial, "Helvetica Neue", Helvetica, sans-serif;
+  --font-body: Arial, "Helvetica Neue", Helvetica, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
   --space-1: 4.6px;
@@ -65,7 +64,7 @@ body {
   background: var(--color-bg);
   color: var(--color-text);
   font-family: var(--font-body);
-  font-size: 15px;
+  font-size: 18px;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -83,7 +82,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
-input { font: inherit; color: inherit; }
+input, select { font: inherit; color: inherit; }
 
 /*
   Component atoms — pattern classes reused across the app. Kept small and named
@@ -113,7 +112,7 @@ input { font: inherit; color: inherit; }
 .nav-links {
   display: flex;
   gap: 22px;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--color-text-dim);
 }
 .nav-links a {
@@ -287,7 +286,7 @@ input { font: inherit; color: inherit; }
   margin: 8px 0 10px;
 }
 .hero-sub {
-  font-size: 14px;
+  font-size: 15px;
   color: var(--color-text-dim);
   max-width: 540px;
   line-height: 1.6;
@@ -297,24 +296,46 @@ input { font: inherit; color: inherit; }
 .steps {
   display: flex;
   flex-wrap: wrap;
-  font-size: 11.5px;
+  justify-content: center;
+  gap: 8px;
+  font-size: 13.5px;
   color: var(--color-text-dim);
-  margin-top: 14px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  margin: 14px -44px 0;
+  padding: 16px 44px;
+  background: var(--color-bg);
+  border-bottom: 1px solid var(--color-divider);
 }
-.steps span {
-  padding: 4px 10px;
-  border-right: 1px solid var(--color-divider);
+@media (max-width: 960px) {
+  .steps { margin: 14px -20px 0; padding: 14px 20px; }
 }
-.steps span:last-child { border-right: none; }
-.steps span.on { color: var(--color-accent-700); }
-.steps span.done { color: var(--color-text); }
-.steps span.done::before { content: "✓ "; color: var(--color-accent); }
+.steps button {
+  padding: 9px 16px;
+  border-radius: 18px;
+  white-space: nowrap;
+  transition: background 130ms ease, color 130ms ease, transform 80ms ease;
+}
+.steps button:hover {
+  color: var(--color-text);
+  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+}
+.steps button:active { transform: scale(0.97); }
+.steps button.done { color: var(--color-text); }
+.steps button.done::before { content: "✓ "; color: var(--color-accent); }
+.steps button.current {
+  color: var(--color-accent-700);
+  background: var(--color-accent-100);
+  font-weight: 600;
+}
 
 /* ── Sections ──────────────────────────────────────────────────────── */
 
 .section {
   padding: 28px 0;
   border-top: 1px solid var(--color-divider);
+  scroll-margin-top: 88px;
 }
 .section.first { border-top: none; }
 .section.muted { opacity: 0.5; }
@@ -328,6 +349,13 @@ input { font: inherit; color: inherit; }
   cursor: pointer;
 }
 .sec-title-row { display: flex; align-items: baseline; gap: 14px; }
+.sec-chevron {
+  align-self: center;
+  flex: none;
+  color: var(--color-text-mute);
+  transition: transform 150ms ease;
+}
+.sec-chevron.open { transform: rotate(90deg); }
 .sec-no {
   font-family: var(--font-heading);
   font-size: 13px;
@@ -342,7 +370,7 @@ input { font: inherit; color: inherit; }
   letter-spacing: -0.01em;
 }
 .sec-title.active { color: var(--color-accent-700); }
-.sec-sum { font-size: 13px; color: var(--color-text-dim); }
+.sec-sum { font-size: 14px; color: var(--color-text-dim); }
 .sec-sum b { color: var(--color-text); font-weight: 600; font-variant-numeric: tabular-nums; }
 
 .fields {
@@ -357,7 +385,7 @@ input { font: inherit; color: inherit; }
 
 .field { display: flex; flex-direction: column; gap: 6px; }
 .field > label {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--color-text-dim);
   display: flex;
   align-items: center;
@@ -400,10 +428,10 @@ input { font: inherit; color: inherit; }
 }
 .money .sym {
   padding: 0 10px;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--color-text-dim);
   border-right: 1px solid var(--color-divider);
-  height: 38px;
+  height: 40px;
   display: flex;
   align-items: center;
   background: color-mix(in srgb, var(--color-text) 3%, transparent);
@@ -411,8 +439,8 @@ input { font: inherit; color: inherit; }
 .money input {
   flex: 1;
   padding: 0 12px;
-  height: 38px;
-  font-size: 14px;
+  height: 40px;
+  font-size: 15px;
   font-variant-numeric: tabular-nums;
   background: transparent;
   border: 0;
@@ -429,11 +457,49 @@ input { font: inherit; color: inherit; }
   padding: 0 10px;
   border: 0;
   background: color-mix(in srgb, var(--color-text) 3%, transparent);
-  font-size: 13px;
+  font-size: 14px;
   color: var(--color-text-dim);
   cursor: pointer;
   outline: none;
 }
+
+/* ── Per-field gold/silver price editor ───────────────────────────────── */
+
+.price-hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+.price-hint-label {
+  font-size: 10.5px;
+  color: var(--color-text-mute);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.money.price-money {
+  flex: 1;
+  max-width: 140px;
+}
+.money.price-money .sym {
+  height: 30px;
+  font-size: 12px;
+}
+.money.price-money input {
+  height: 30px;
+  font-size: 12.5px;
+  padding: 0 8px;
+}
+.price-reset {
+  font-size: 10.5px;
+  color: var(--color-accent-700);
+  cursor: pointer;
+  white-space: nowrap;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+.price-reset:hover { text-decoration: underline; }
 
 .custom-row {
   display: grid;
@@ -634,9 +700,10 @@ input { font: inherit; color: inherit; }
   position: fixed;
   right: 24px;
   bottom: 24px;
-  width: 380px;
+  width: 400px;
   max-width: calc(100vw - 32px);
-  max-height: min(560px, calc(100vh - 48px));
+  max-height: min(760px, calc(100vh - 48px));
+  height: min(760px, calc(100vh - 48px));
   background: var(--color-bg);
   border: 1px solid var(--color-divider);
   border-radius: 8px;
@@ -655,6 +722,7 @@ input { font: inherit; color: inherit; }
     width: 100%;
     max-width: 100%;
     max-height: 90vh;
+    height: 90vh;
     border-radius: 12px 12px 0 0;
   }
 }
@@ -714,14 +782,14 @@ input { font: inherit; color: inherit; }
   gap: 10px;
   flex: 1;
   overflow-y: auto;
-  min-height: 200px;
+  min-height: 360px;
 }
 
 .msg {
   max-width: 88%;
   padding: 10px 12px;
   border-radius: 8px 8px 8px 2px;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.5;
   background: var(--color-surface);
   white-space: pre-wrap;

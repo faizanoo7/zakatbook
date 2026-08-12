@@ -25,7 +25,8 @@ import type {
   SectionId,
   MetalPrices,
 } from "./zakat";
-import { emptyFormValues } from "./zakat";
+import { emptyFormValues, SECTIONS } from "./zakat";
+import type { FxRates, PriceOverrides } from "./fx";
 
 export interface HistoryEntry {
   id: string;
@@ -50,11 +51,18 @@ export interface AppState {
   settings: AppSettings;
   history: HistoryEntry[];
   prices: MetalPrices | null;
+  fx: FxRates | null;
+  priceOverrides: PriceOverrides;
 }
 
+const DEFAULT_PRICE_OVERRIDES: PriceOverrides = {
+  goldPerGram: null,
+  silverPerGram: null,
+};
+
 const DEFAULT_SETTINGS: AppSettings = {
-  currency: "USD",
-  currencySymbol: "$",
+  currency: "PKR",
+  currencySymbol: "Rs",
   nisabMethod: "silver",
   hijriDate: "15 Ramadan 1447 AH",
   gregorianDate: "Mar 12, 2026",
@@ -64,11 +72,14 @@ const STORAGE_KEY = "zakatbook:v1";
 
 interface StoreContextValue extends AppState {
   setFieldValue: (section: SectionId, fieldId: string, value: number) => void;
+  setFieldCurrency: (section: SectionId, fieldId: string, currency: string) => void;
   addCustomRow: (section: SectionId, row: Omit<CustomRow, "id">) => void;
   removeCustomRow: (section: SectionId, rowId: string) => void;
   updateCustomRow: (section: SectionId, rowId: string, patch: Partial<CustomRow>) => void;
   updateSettings: (patch: Partial<AppSettings>) => void;
   setPrices: (prices: MetalPrices) => void;
+  setFx: (fx: FxRates) => void;
+  setPriceOverride: (metal: "gold" | "silver", value: number | null) => void;
   saveToHistory: (entry: Omit<HistoryEntry, "id">) => HistoryEntry;
   markHistoryPaid: (id: string) => void;
   resetForm: () => void;
@@ -107,6 +118,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [prices, setPrices] = useState<MetalPrices | null>(null);
+  const [fx, setFx] = useState<FxRates | null>(null);
+  const [priceOverrides, setPriceOverrides] = useState<PriceOverrides>(DEFAULT_PRICE_OVERRIDES);
   const [hydrated, setHydrated] = useState(false);
 
   // Hydrate once on the client.
@@ -114,10 +127,23 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     const loaded = loadFromStorage();
     if (loaded) {
       // Merge cautiously — always fall back to defaults for missing keys.
-      if (loaded.values) setValues({ ...emptyFormValues(), ...loaded.values });
+      if (loaded.values) {
+        const defaults = emptyFormValues();
+        const merged = { ...defaults, ...loaded.values };
+        // Per-section merge so older saves (pre-fieldCurrency) still get
+        // a valid fieldCurrency map instead of an undefined one.
+        for (const s of SECTIONS) {
+          merged[s.id] = { ...defaults[s.id], ...merged[s.id] };
+        }
+        setValues(merged);
+      }
       if (loaded.settings) setSettings({ ...DEFAULT_SETTINGS, ...loaded.settings });
       if (Array.isArray(loaded.history)) setHistory(loaded.history);
       if (loaded.prices) setPrices(loaded.prices);
+      if (loaded.fx) setFx(loaded.fx);
+      if (loaded.priceOverrides) {
+        setPriceOverrides({ ...DEFAULT_PRICE_OVERRIDES, ...loaded.priceOverrides });
+      }
     }
     setHydrated(true);
   }, []);
@@ -125,8 +151,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   // Persist on every change (post-hydration).
   useEffect(() => {
     if (!hydrated) return;
-    saveToStorage({ values, settings, history, prices });
-  }, [values, settings, history, prices, hydrated]);
+    saveToStorage({ values, settings, history, prices, fx, priceOverrides });
+  }, [values, settings, history, prices, fx, priceOverrides, hydrated]);
 
   const setFieldValue = useCallback(
     (section: SectionId, fieldId: string, value: number) => {
@@ -140,6 +166,26 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     },
     [],
   );
+
+  const setFieldCurrency = useCallback(
+    (section: SectionId, fieldId: string, currency: string) => {
+      setValues((prev) => ({
+        ...prev,
+        [section]: {
+          ...prev[section],
+          fieldCurrency: { ...prev[section].fieldCurrency, [fieldId]: currency },
+        },
+      }));
+    },
+    [],
+  );
+
+  const setPriceOverride = useCallback((metal: "gold" | "silver", value: number | null) => {
+    setPriceOverrides((prev) => ({
+      ...prev,
+      [metal === "gold" ? "goldPerGram" : "silverPerGram"]: value,
+    }));
+  }, []);
 
   const addCustomRow = useCallback(
     (section: SectionId, row: Omit<CustomRow, "id">) => {
@@ -208,12 +254,17 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       settings,
       history,
       prices,
+      fx,
+      priceOverrides,
       setFieldValue,
+      setFieldCurrency,
       addCustomRow,
       removeCustomRow,
       updateCustomRow,
       updateSettings,
       setPrices,
+      setFx,
+      setPriceOverride,
       saveToHistory,
       markHistoryPaid,
       resetForm,
@@ -224,12 +275,16 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       settings,
       history,
       prices,
+      fx,
+      priceOverrides,
       hydrated,
       setFieldValue,
+      setFieldCurrency,
       addCustomRow,
       removeCustomRow,
       updateCustomRow,
       updateSettings,
+      setPriceOverride,
       saveToHistory,
       markHistoryPaid,
       resetForm,
