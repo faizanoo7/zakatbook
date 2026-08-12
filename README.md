@@ -1,25 +1,39 @@
-# CODING AGENTS: READ THIS FIRST
+# Zakatbook
 
-This is a **handoff bundle** from Claude Design (claude.ai/design).
+A calm, book-like **zakat calculator** with a scholar's guide always within reach.
 
-A user mocked up designs in HTML/CSS/JS using an AI design tool, then exported this bundle so a coding agent can implement the designs for real.
+Users open the app on their zakat date, walk section by section through what they own, watch a live total in the rail, and finish with a results page they can export or mark as paid. Any time they get stuck on a field, the "?" beside it opens a chat guide already scoped to that field.
 
-## What you should do — IMPORTANT
+## Layout of this repo
 
-**Read the chat transcripts first.** There are 1 chat transcript(s) in `chats/`. The transcripts show the full back-and-forth between the user and the design assistant — they tell you **what the user actually wants** and **where they landed** after iterating. Don't skip them. The final HTML files are the output, but the chat is where the intent lives.
+```
+zakatbook/     ← the Next.js application (build this / deploy this)
+project/       ← the original Claude Design handoff bundle (HTML prototypes)
+chats/         ← the design conversation transcripts
+```
 
-**Read `project/Zakat Calculator UI.dc.html` in full.** The user had this file open when they triggered the handoff, so it's almost certainly the primary design they want built. Read it top to bottom — don't skim. Then **follow its imports**: open every file it pulls in (shared components, CSS, scripts) so you understand how the pieces fit together before you start implementing.
+- **[`zakatbook/`](./zakatbook)** — the real app. Next.js 16, React 19, TypeScript. See its own [README](./zakatbook/README.md) for local dev, environment variables, and Vercel deployment.
+- **[`project/`](./project)** — the source design bundle: four hi-fi mockup screens in the "Classical" design system (Cormorant Garamond + Lora, gold accent as stroke, hairline rules). The tokens and layout in the app are ported directly from here.
+- **[`chats/`](./chats)** — the design brief in the user's own words.
 
-**If anything is ambiguous, ask the user to confirm before you start implementing.** It's much cheaper to clarify scope up front than to build the wrong thing.
+## Highlights
 
-## About the design files
+- **Real zakat math.** Seven asset sections (cash, gold/silver, investments, business, loans given, debts, agriculture) with live subtotals, nisab comparison, and the correct rates per category.
+- **Live gold/silver spot prices.** Server-side fetch, 15-minute edge cache, graceful fallback if the price provider is down.
+- **Pluggable LLM chat guide.** One file (`lib/llm/index.ts`) is the seam — swap Claude for Ollama, OpenAI, self-hosted, or a canned mock without touching the frontend or the API route. See the [app README](./zakatbook/README.md#the-pluggable-llm-abstraction) for how.
+- **Local-first persistence.** Form state, custom rows, and calculation history live in `localStorage`. No accounts, no server database.
+- **Deployable to Vercel with zero config.** Static pages + on-demand functions; set two env vars and go.
 
-The design medium is **HTML/CSS/JS** — these are prototypes, not production code. Your job is to **recreate them pixel-perfectly** in whatever technology makes sense for the target codebase (React, Vue, native, whatever fits). Match the visual output; don't copy the prototype's internal structure unless it happens to fit.
+## Deployment
 
-**Don't render these files in a browser or take screenshots unless the user asks you to.** Everything you need — dimensions, colors, layout rules — is spelled out in the source. Read the HTML and CSS directly; a screenshot won't tell you anything they don't.
+```bash
+cd zakatbook
+npm install
+npm run dev        # http://localhost:3000
+```
 
-## Bundle contents
+For Vercel: import the repo, set `ANTHROPIC_API_KEY` (or `LLM_PROVIDER=mock` for a keyless demo), deploy.
 
-- `README.md` — this file
-- `chats/` — conversation transcripts (read these!)
-- `project/` — the `Zakat Calculation Application` project files (HTML prototypes, assets, components)
+## Design credits
+
+The visual system is the **Classical** bundle from Claude Design — see `project/_ds/classical-*/readme.md` for the tokens and the direction it was written to.
