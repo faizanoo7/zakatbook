@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Lora:ital,wght@0,400;0,600;1,400&display=swap");
 @import "tailwindcss";
 
 /*
@@ -12,8 +13,8 @@
   --color-surface: #eae9e9;
   --color-text: #201f1d;
   --color-text-dim: #605d5d;
-  --color-text-mute: #9b9797;
-  --color-accent: #b68235;
+  --color-text-mute: #736f6f;
+  --color-accent: #8a6420;
   --color-accent-2: #ac803e;
   --color-divider: color-mix(in srgb, #201f1d 16%, transparent);
   --color-hair: color-mix(in srgb, #201f1d 8%, transparent);
@@ -38,8 +39,8 @@
   --color-accent-800: #5a3b0a;
   --color-accent-900: #3a270d;
 
-  --font-heading: Arial, "Helvetica Neue", Helvetica, sans-serif;
-  --font-body: Arial, "Helvetica Neue", Helvetica, sans-serif;
+  --font-heading: "Cormorant Garamond", "Georgia", serif;
+  --font-body: "Lora", "Georgia", serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
   --space-1: 4.6px;
@@ -83,6 +84,7 @@ h1, h2, h3, h4, h5, h6 {
 
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 input, select { font: inherit; color: inherit; }
+input::placeholder { color: #706c6c; }
 
 /*
   Component atoms — pattern classes reused across the app. Kept small and named
@@ -134,7 +136,7 @@ input, select { font: inherit; color: inherit; }
   padding: 5px 10px;
   border: 1px solid var(--color-divider);
   border-radius: 14px;
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--color-text-dim);
   background: transparent;
   cursor: pointer;
@@ -232,7 +234,7 @@ input, select { font: inherit; color: inherit; }
 .rail-mobile .row {
   display: flex;
   justify-content: space-between;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--color-text-dim);
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -244,7 +246,7 @@ input, select { font: inherit; color: inherit; }
   margin: 6px 0;
 }
 .rail-mobile .nisab-line {
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--color-accent-700);
   display: flex;
   align-items: center;
@@ -270,13 +272,6 @@ input, select { font: inherit; color: inherit; }
 
 /* ── Hero ──────────────────────────────────────────────────────────── */
 
-.hero-kicker {
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--color-accent-700);
-  font-family: var(--font-mono);
-}
 .hero-h {
   font-family: var(--font-heading);
   font-weight: 400;
@@ -284,6 +279,12 @@ input, select { font: inherit; color: inherit; }
   line-height: 1.05;
   letter-spacing: -0.015em;
   margin: 8px 0 10px;
+}
+.hero-year {
+  font-size: 0.45em;
+  color: var(--color-accent-700);
+  letter-spacing: 0.04em;
+  font-weight: 400;
 }
 .hero-sub {
   font-size: 15px;
@@ -472,7 +473,7 @@ input, select { font: inherit; color: inherit; }
   margin-top: 6px;
 }
 .price-hint-label {
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--color-text-mute);
   letter-spacing: 0.02em;
   white-space: nowrap;
@@ -491,7 +492,7 @@ input, select { font: inherit; color: inherit; }
   padding: 0 8px;
 }
 .price-reset {
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--color-accent-700);
   cursor: pointer;
   white-space: nowrap;
@@ -548,7 +549,7 @@ input, select { font: inherit; color: inherit; }
 .row-add:hover { text-decoration: underline; }
 
 .section-note {
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--color-text-dim);
   margin-top: 12px;
   font-style: italic;
@@ -558,7 +559,7 @@ input, select { font: inherit; color: inherit; }
 
 .rail-block { margin-bottom: 22px; }
 .rail-kicker {
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-text-dim);
@@ -574,7 +575,7 @@ input, select { font: inherit; color: inherit; }
   line-height: 1;
 }
 .rail-h .cents { font-size: 20px; color: var(--color-text-dim); }
-.rail-note { font-size: 11.5px; color: var(--color-text-dim); margin-top: 4px; }
+.rail-note { font-size: 13px; color: var(--color-text-dim); margin-top: 4px; }
 .rail-hr { height: 1px; background: var(--color-divider); margin: 20px 0; }
 
 .zakat-num {
@@ -613,7 +614,7 @@ input, select { font: inherit; color: inherit; }
   transition: width 200ms ease;
 }
 .nisab-line {
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--color-accent-700);
   display: flex;
   align-items: center;
@@ -680,7 +681,7 @@ input, select { font: inherit; color: inherit; }
 .fab-tip {
   background: var(--color-text);
   color: var(--color-bg);
-  font-size: 11.5px;
+  font-size: 13px;
   padding: 6px 10px;
   border-radius: 14px;
   font-family: var(--font-heading);
@@ -760,7 +761,7 @@ input, select { font: inherit; color: inherit; }
 .chat-context {
   padding: 10px 16px;
   background: var(--color-surface);
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--color-text-dim);
   border-bottom: 1px solid var(--color-divider);
   display: flex;
@@ -772,7 +773,7 @@ input, select { font: inherit; color: inherit; }
 .chat-context button {
   color: var(--color-accent-700);
   cursor: pointer;
-  font-size: 11.5px;
+  font-size: 13px;
 }
 
 .chat-body {
@@ -801,7 +802,7 @@ input, select { font: inherit; color: inherit; }
   border-radius: 8px 8px 2px 8px;
 }
 .msg .cite {
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--color-text-dim);
   margin-top: 6px;
   font-style: italic;
@@ -844,7 +845,7 @@ input, select { font: inherit; color: inherit; }
   padding: 4px 10px;
   border: 1px solid var(--color-divider);
   border-radius: 14px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--color-text-dim);
   background: transparent;
   cursor: pointer;
@@ -912,7 +913,7 @@ input, select { font: inherit; color: inherit; }
   border: 1px solid var(--color-accent);
   color: var(--color-accent-700);
   border-radius: 16px;
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   font-family: var(--font-heading);
@@ -981,7 +982,7 @@ input, select { font: inherit; color: inherit; }
   flex-wrap: wrap;
 }
 .total-box .k {
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--color-accent-700);
