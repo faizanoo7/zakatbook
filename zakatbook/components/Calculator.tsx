@@ -142,7 +142,7 @@ export function Calculator({ initialPrices, initialFx }: Props) {
 
       <div className="page-grid">
         <main className="col-form">
-          <h1 className="hero-h">The annual reckoning<span className="hero-year"> · 1447 AH</span></h1>
+          <h1 className="hero-h">The annual reckoning<span className="hero-year"> · {settings.hijriDate.replace(/^\d+\s\w+\s/, "")}</span></h1>
           <p className="hero-sub">
             Enter everything you own on your zakat date. Skip whatever doesn't apply.
             Not sure why a field is here or how to value it? Tap the small question

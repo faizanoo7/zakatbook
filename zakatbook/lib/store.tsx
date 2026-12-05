@@ -60,12 +60,34 @@ const DEFAULT_PRICE_OVERRIDES: PriceOverrides = {
   silverPerGram: null,
 };
 
+function getHijriDate(): string {
+  const now = new Date();
+  const fmt = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+  const parts = fmt.formatToParts(now);
+  const day = parts.find((p) => p.type === "day")?.value ?? "";
+  const month = parts.find((p) => p.type === "month")?.value ?? "";
+  const year = parts.find((p) => p.type === "year")?.value ?? "";
+  return `${day} ${month} ${year} AH`;
+}
+
+function getGregorianDate(): string {
+  return new Date().toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
 const DEFAULT_SETTINGS: AppSettings = {
   currency: "PKR",
   currencySymbol: "Rs",
   nisabMethod: "silver",
-  hijriDate: "15 Ramadan 1447 AH",
-  gregorianDate: "Mar 12, 2026",
+  hijriDate: getHijriDate(),
+  gregorianDate: getGregorianDate(),
 };
 
 const STORAGE_KEY = "zakatbook:v1";
